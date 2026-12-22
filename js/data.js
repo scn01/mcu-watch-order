@@ -171,10 +171,7 @@ window.ORDER = [
   "Daredevil (2003)",
   "Blade: Trinity",
   "Elektra",
-  "Fantastic Four (2005)",
   "Blade: The Series",
-  "Fantastic Four: Rise of the Silver Surfer",
-  "Fantastic Four (2015)",
   // phase 1 on
   "Iron Man",
   "Iron Man 2",
@@ -230,8 +227,8 @@ window.ORDER = [
   "Runaways · Season 2",
   "The Punisher · Season 2",
   "Jessica Jones · Season 3",
-  "Ant-Man and the Wasp",
   "Avengers: Infinity War",
+  "Ant-Man and the Wasp",
   "Cloak & Dagger · Season 2",
   "Runaways · Season 3",
   "Agents of S.H.I.E.L.D. · Season 6",
@@ -304,6 +301,10 @@ window.ORDER = [
   "Agatha All Along",
   "Daredevil: Born Again · Season 1",
   "Captain America: Brave New World",
+  // fantastic four
+  "Fantastic Four (2005)",
+  "Fantastic Four: Rise of the Silver Surfer",
+  "Fantastic Four (2015)",
   "The Fantastic Four: First Steps",
   "Thunderbolts*",
   "Wonder Man",
@@ -313,3 +314,8 @@ window.ORDER = [
   "VisionQuest",
   "Avengers: Doomsday",
 ];
+
+// short warnings shown on a card
+window.TIPS = {
+  "Black Widow": "Skip the post-credits scene",
+};

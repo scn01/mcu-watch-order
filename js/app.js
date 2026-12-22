@@ -167,7 +167,11 @@ function render(animate = true) {
   $("cnt").textContent = `${done} / ${list.length} watched`;
   $("left").textContent = list.length - done;
   $("hrs").textContent = Math.round(minsLeft / 60);
-  $("films").textContent = list.filter(d => d.type === "film").length;
+
+  // up next: first unwatched title in this section
+  const next = list.find(d => !watched.has(d.title));
+  $("nextTitle").textContent = next ? next.title : "All done!";
+  $("next").dataset.id = next ? next.id : "";
 }
 
 function toggle(el) {
@@ -192,6 +196,23 @@ $("list").addEventListener("keydown", e => {
     e.preventDefault();
     toggle(el);
   }
+});
+
+// jump to the next title in the list
+$("next").addEventListener("click", () => {
+  const id = $("next").dataset.id;
+  if (!id) return;
+  if (state.hide || state.q || state.type !== "all") {   // make sure it's visible
+    state.hide = false; state.q = ""; state.type = "all";
+    $("hide").checked = false; $("q").value = "";
+    for (const b of $("type").children) b.classList.toggle("on", b.dataset.v === "all");
+    render();
+  }
+  const el = $("list").querySelector(`.card[data-id="${id}"]`);
+  if (!el) return;
+  el.scrollIntoView({behavior: "smooth", block: "center"});
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 1600);
 });
 
 // button groups

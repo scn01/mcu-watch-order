@@ -55,8 +55,10 @@ function category(d) {
 
 function inSection(d) {
   switch (state.mode) {
-    case "all":    // no legacy tv, shorts or early films (except FF)
-      return d.phase !== 7 && d.type !== "special" && (d.phase !== 9 || isFF(d));
+    case "all":    // no legacy tv (except netflix daredevil), shorts or early films (except FF)
+      if (d.type === "special") return false;
+      if (d.phase === 7) return d.title.startsWith("Daredevil ·");
+      return d.phase !== 9 || isFF(d);
     case "doom":   return d.doom;
     case "ess":    return d.ess;
     case "mcu":    return d.phase >= 1 && d.phase <= 6;
@@ -85,6 +87,8 @@ function card(d, n) {
   const [catName, cat] = category(d);
   let tags = `<span class="pill ${cat}">${catName}</span>`;
   if (d.ess) tags += `<span class="pill e">Essential</span>`;
+  const tip = window.TIPS?.[d.title];
+  if (tip) tags += `<span class="pill w">${esc(tip)}</span>`;
   if (final) tags += `<span class="pill d">Final stop</span>`;
   else if (d.doom) tags += `<span class="pill d">Doomsday</span>`;
 

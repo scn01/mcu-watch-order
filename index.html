@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body id="top">
 <canvas id="stars"></canvas><div class="glow"></div>
 
 <div class="wrap">
@@ -52,9 +52,26 @@
 
 <div class="wrap"><main id="list"></main></div>
 
-<footer class="wrap">
-  <p>Title list, story years and runtimes based on <a href="https://marvelwatchlist.com/" target="_blank" rel="noopener">MCU Watchlist</a> (marvelwatchlist.com). Watch order, sections and design by Ishan Fernandes.</p>
-  <p>Unofficial fan-made guide. Not affiliated with, endorsed by or sponsored by Marvel or Disney. All titles are trademarks of their respective owners.</p>
+<footer>
+  <div class="wrap foot">
+    <div class="foot-brand">
+      <img src="favicon.svg" alt="" width="40" height="40">
+      <div>
+        <strong>MCU Watch Order</strong>
+        <span>Road to Avengers: Doomsday</span>
+      </div>
+    </div>
+    <nav class="foot-links">
+      <a href="https://github.com/scn01/mcu-watch-order" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://marvelwatchlist.com/" target="_blank" rel="noopener">MCU Watchlist</a>
+      <a href="#top">Back to top ↑</a>
+    </nav>
+  </div>
+  <div class="wrap foot-small">
+    <p>Title list, story years and runtimes based on <a href="https://marvelwatchlist.com/" target="_blank" rel="noopener">MCU Watchlist</a>. Watch order, sections and design by Ishan Fernandes.</p>
+    <p>Unofficial fan-made guide. Not affiliated with, endorsed by or sponsored by Marvel or Disney. All titles are trademarks of their respective owners.</p>
+    <p>© 2026 Ishan Fernandes · MIT License</p>
+  </div>
 </footer>
 
 <script src="js/data.js"></script>

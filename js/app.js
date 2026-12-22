@@ -55,9 +55,9 @@ function category(d) {
 
 function inSection(d) {
   switch (state.mode) {
-    case "all":    // no legacy tv (except netflix daredevil), shorts or early films (except FF)
-      if (d.type === "special") return false;
-      if (d.phase === 7) return d.title.startsWith("Daredevil ·");
+    case "all":    // no legacy tv, shorts or early films, apart from the exceptions below
+      if (d.type === "special") return SAGA_SPECIALS.includes(d.title);
+      if (d.phase === 7) return NETFLIX_DD.includes(d.title);
       return d.phase !== 9 || isFF(d);
     case "doom":   return d.doom;
     case "ess":    return d.ess;
@@ -72,8 +72,20 @@ function inSection(d) {
   return false;
 }
 
+// the only shorts/specials in full saga: later titles pick up from them
+const SAGA_SPECIALS = ["All Hail the King", "The Guardians of the Galaxy Holiday Special", "The Punisher: One Last Kill"];
+
+// in full saga, netflix daredevil + defenders go as one block right before born again
+const NETFLIX_DD = ["Daredevil · Season 1", "Daredevil · Season 2", "The Defenders", "Daredevil · Season 3"];
+
 function getList() {
   let list = STORY.filter(inSection);
+  if (state.mode === "all") {
+    const block = NETFLIX_DD.map(t => byTitle.get(t));
+    list = list.filter(d => !block.includes(d));
+    const at = list.findIndex(d => d.title === "Daredevil: Born Again · Season 1");
+    list.splice(at, 0, ...block);
+  }
   if (state.order === "release") {
     list = [...list].sort((a, b) =>
       RANK[a.phase] - RANK[b.phase] || a.rel.localeCompare(b.rel) || a.id - b.id);

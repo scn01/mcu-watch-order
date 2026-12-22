@@ -80,6 +80,7 @@ main{padding:20px 0 60px}
 .pill.r{background:rgba(255,138,61,.16);color:#ffb987}
 .pill.m{background:rgba(255,77,94,.16);color:#ff8a98}
 .pill.f{background:rgba(77,255,154,.14);color:#8dffc0}
+.pill.w{background:rgba(255,166,61,.16);color:#ffc98d;border:1px dashed rgba(255,166,61,.5)}
 .pill.d{background:rgba(255,45,70,.15);color:#ff8a98}
 .tick{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:grid;place-items:center;transition:.2s}
 .card.done .tick{background:var(--c);border-color:var(--c);box-shadow:0 0 16px var(--c)}

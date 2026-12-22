@@ -87,6 +87,8 @@ main{padding:20px 0 60px}
 .tick svg{width:16px;opacity:0;transition:.2s}.card.done .tick svg{opacity:1}
 .card.final{grid-column:1/-1;padding:26px 22px;background:linear-gradient(120deg,rgba(255,45,70,.25),rgba(20,20,36,.7) 60%);border-color:rgba(255,45,70,.5);animation:rise .5s both,pulse 3s ease-in-out infinite}
 .card.final .t{font:400 38px/1 "Bebas Neue",sans-serif;letter-spacing:.5px}
+.still .card{animation:none}
+.still .card.final{animation:pulse 3s ease-in-out infinite}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes pulse{50%{box-shadow:0 0 50px -6px rgba(255,45,70,.6)}}
 .empty{text-align:center;color:var(--dim);padding:60px 0}

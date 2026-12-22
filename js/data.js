@@ -1,10 +1,7 @@
-// MCU titles. Edit this list to add or fix entries. Progress is saved by title.
-// Each row: [title, release "YYYY-MM", type (film/tv/special), phase, minutes (approx), essential, doomsday]
-// Phases 1–6 = MCU.
-// Phase 0 = Fox X-Men, 7 = older Marvel TV, 8 = Sony Spider-Man, 9 = early Marvel films.
-// The watch order for everything is the ORDER list at the bottom of this file.
+// [title, release, type, group, minutes, essential, doomsday]
+// groups: 1-6 MCU phases, 0 X-Men, 7 legacy TV, 8 Sony, 9 early films
 window.DATA = [
-// ── MCU, story order ──
+// MCU
 ["Captain America: The First Avenger","2011-07","film",1,124,1,1],
 ["Marvel One-Shot: Agent Carter","2013-09","special",2,15,0,0],
 ["Captain Marvel","2019-03","film",3,124,1,1],
@@ -87,7 +84,7 @@ window.DATA = [
 ["VisionQuest","2026-10","tv",6,360,0,1],
 ["Avengers: Doomsday","2026-12","film",6,150,1,1],
 
-// ── Phase 0: Fox X-Men films ──
+// X-Men
 ["X-Men","2000-07","film",0,104,0,1],
 ["X2: X-Men United","2003-05","film",0,134,0,1],
 ["X-Men: The Last Stand","2006-05","film",0,104,0,1],
@@ -102,7 +99,7 @@ window.DATA = [
 ["Dark Phoenix","2019-06","film",0,114,0,1],
 ["The New Mutants","2020-08","film",0,94,0,1],
 
-// ── Phase 7: older Marvel TV, one row per season ──
+// legacy TV
 ["Agent Carter · Season 1","2015-01","tv",7,334,0,0],
 ["Agent Carter · Season 2","2016-01","tv",7,425,0,0],
 ["Agents of S.H.I.E.L.D. · Season 1","2013-09","tv",7,938,0,0],
@@ -134,7 +131,7 @@ window.DATA = [
 ["Cloak & Dagger · Season 2","2019-04","tv",7,418,0,0],
 ["Helstrom","2020-10","tv",7,499,0,0],
 
-// ── Phase 8: Sony Spider-Man films ──
+// Sony
 ["Spider-Man","2002-05","film",8,121,0,1],
 ["Spider-Man 2","2004-06","film",8,127,0,1],
 ["Spider-Man 3","2007-05","film",8,139,0,1],
@@ -149,7 +146,7 @@ window.DATA = [
 ["Venom: The Last Dance","2024-10","film",8,109,0,0],
 ["Kraven the Hunter","2024-12","film",8,127,0,0],
 
-// ── Phase 9: early Marvel films and series (Blade, Daredevil, Fantastic Four) ──
+// early films
 ["Blade","1998-08","film",9,120,0,0],
 ["Blade II","2002-03","film",9,117,0,0],
 ["Daredevil (2003)","2003-02","film",9,103,0,0],
@@ -161,32 +158,14 @@ window.DATA = [
 ["Fantastic Four (2015)","2015-08","film",9,100,0,0],
 ].map((r,i)=>({id:i,title:r[0],rel:r[1],type:r[2],phase:r[3],min:r[4],ess:!!r[5],doom:!!r[6]}));
 
-// Old single-row titles that are now split into seasons, so saved progress carries over.
-window.RENAMED = {
-  "X-Men '97":["X-Men '97 · Season 1"],
-  "Marvel's Agent Carter":["Agent Carter · Season 1","Agent Carter · Season 2"],
-  "Marvel's Agents of S.H.I.E.L.D.":[1,2,3,4,5,6,7].map(n=>"Agents of S.H.I.E.L.D. · Season "+n),
-  "Daredevil":[1,2,3].map(n=>"Daredevil · Season "+n),
-  "Jessica Jones":[1,2,3].map(n=>"Jessica Jones · Season "+n),
-  "Luke Cage":[1,2].map(n=>"Luke Cage · Season "+n),
-  "Iron Fist":[1,2].map(n=>"Iron Fist · Season "+n),
-  "The Punisher":[1,2].map(n=>"The Punisher · Season "+n),
-  "Runaways":[1,2,3].map(n=>"Runaways · Season "+n),
-  "Cloak & Dagger":[1,2].map(n=>"Cloak & Dagger · Season "+n),
-};
-
-// STORY ORDER: every title, top to bottom, in the order to watch them.
-// The MCU runs in its usual timeline order. The X-Men, Sony Spider-Man and early
-// Marvel films each stay together as a block, in their own order, placed where they
-// fit best. Move a line to reorder.
+// watch order
 window.ORDER = [
-  // MCU begins: the 1940s
   "Captain America: The First Avenger",
   "Marvel One-Shot: Agent Carter",
   "Agent Carter · Season 1",
   "Agent Carter · Season 2",
   "Captain Marvel",
-  // Early Marvel films, as one block (1998–2015)
+  // early films
   "Blade",
   "Blade II",
   "Daredevil (2003)",
@@ -196,7 +175,7 @@ window.ORDER = [
   "Blade: The Series",
   "Fantastic Four: Rise of the Silver Surfer",
   "Fantastic Four (2015)",
-  // MCU: 2008 onwards
+  // phase 1 on
   "Iron Man",
   "Iron Man 2",
   "The Incredible Hulk",
@@ -258,7 +237,7 @@ window.ORDER = [
   "Agents of S.H.I.E.L.D. · Season 6",
   "Agents of S.H.I.E.L.D. · Season 7",
   "Helstrom",
-  // MCU: after the Blip
+  // post endgame
   "Avengers: Endgame",
   "WandaVision",
   "The Falcon and the Winter Soldier",
@@ -269,7 +248,7 @@ window.ORDER = [
   "Shang-Chi and the Legend of the Ten Rings",
   "Eternals",
   "Hawkeye",
-  // Sony Spider-Man films, part 1: No Way Home brings these back
+  // spider-man before NWH
   "Spider-Man",
   "Spider-Man 2",
   "Spider-Man 3",
@@ -281,7 +260,7 @@ window.ORDER = [
   "The Daily Bugle · Season 2",
   "Spider-Man: No Way Home",
   "The Daily Bugle · Season 3",
-  // Sony Spider-Man films, part 2: after No Way Home
+  // after NWH
   "Morbius",
   "Spider-Man: Across the Spider-Verse",
   "Madame Web",
@@ -305,7 +284,7 @@ window.ORDER = [
   "What If...? · Season 2",
   "What If...? · Season 3",
   "Marvel Zombies",
-  // X-Men films, as one block: Deadpool & Wolverine follows on from them
+  // x-men (before D&W)
   "X-Men: First Class",
   "X-Men Origins: Wolverine",
   "X-Men",
@@ -321,7 +300,6 @@ window.ORDER = [
   "The New Mutants",
   "X-Men '97 · Season 1",
   "X-Men '97 · Season 2",
-  // MCU continues
   "Deadpool & Wolverine",
   "Agatha All Along",
   "Daredevil: Born Again · Season 1",

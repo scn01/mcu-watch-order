@@ -58,7 +58,8 @@ function inSection(d) {
     case "all":    // no legacy tv, shorts or early films, apart from the exceptions below
       if (d.type === "special") return SAGA_SPECIALS.includes(d.title);
       if (d.phase === 7) return NETFLIX_DD.includes(d.title);
-      return d.phase !== 9 || isFF(d);
+      if (SAGA_SKIP.includes(d.title)) return false;
+      return d.phase !== 9 || isFF(d) || CAMEO_FILMS.includes(d.title);
     case "doom":   return d.doom;
     case "ess":    return d.ess;
     case "mcu":    return d.phase >= 1 && d.phase <= 6;
@@ -72,19 +73,31 @@ function inSection(d) {
   return false;
 }
 
+// kept in their own sections, but left out of full saga (nothing else connects to them)
+const SAGA_SKIP = ["Madame Web", "Kraven the Hunter", "The New Mutants", "Morbius", "X-Men '97 · Season 1", "X-Men '97 · Season 2"];
+
 // the only shorts/specials in full saga: later titles pick up from them
 const SAGA_SPECIALS = ["All Hail the King", "The Guardians of the Galaxy Holiday Special", "The Punisher: One Last Kill"];
+
+// early films whose characters cameo in deadpool & wolverine (full saga puts them just before it)
+const CAMEO_FILMS = ["Blade", "Daredevil (2003)", "Elektra"];
 
 // in full saga, netflix daredevil + defenders go as one block right before born again
 const NETFLIX_DD = ["Daredevil · Season 1", "Daredevil · Season 2", "The Defenders", "Daredevil · Season 3"];
 
+function moveBefore(list, titles, anchor) {
+  const block = titles.map(t => byTitle.get(t)).filter(Boolean);
+  list = list.filter(d => !block.includes(d));
+  const at = list.findIndex(d => d.title === anchor);
+  list.splice(at < 0 ? list.length - 1 : at, 0, ...block);
+  return list;
+}
+
 function getList() {
   let list = STORY.filter(inSection);
   if (state.mode === "all") {
-    const block = NETFLIX_DD.map(t => byTitle.get(t));
-    list = list.filter(d => !block.includes(d));
-    const at = list.findIndex(d => d.title === "Daredevil: Born Again · Season 1");
-    list.splice(at, 0, ...block);
+    list = moveBefore(list, NETFLIX_DD, "Daredevil: Born Again · Season 1");
+    list = moveBefore(list, CAMEO_FILMS, "Fantastic Four (2005)");
   }
   if (state.order === "release") {
     list = [...list].sort((a, b) =>
@@ -117,7 +130,7 @@ function card(d, n) {
     </div>`;
 }
 
-function render() {
+function render(animate = true) {
   const list = getList();
   const shown = list.filter(d =>
     (state.type === "all" || d.type === state.type) &&
@@ -143,6 +156,7 @@ function render() {
     html += "</div>";
   }
   $("list").innerHTML = html;
+  $("list").classList.toggle("still", !animate);
 
   // stats
   const done = list.filter(d => watched.has(d.title)).length;
@@ -157,11 +171,15 @@ function render() {
 }
 
 function toggle(el) {
-  const title = DATA[+el.dataset.id].title;
+  const id = el.dataset.id;
+  const title = DATA[+id].title;
   if (watched.has(title)) watched.delete(title);
   else watched.add(title);
   save();
-  render();
+  render(false);
+  if (document.activeElement === document.body) {
+    $("list").querySelector(`.card[data-id="${id}"]`)?.focus();
+  }
 }
 
 $("list").addEventListener("click", e => {
@@ -196,7 +214,7 @@ $("q").addEventListener("input", e => {
 });
 $("hide").addEventListener("change", e => {
   state.hide = e.target.checked;
-  render();
+  render(false);
 });
 $("reset").addEventListener("click", () => {
   if (watched.size && !confirm("Clear all your progress?")) return;

@@ -9,6 +9,8 @@ A watch-order tracker for the MCU (plus X-Men, Spider-Man and Fantastic Four) le
 146 films, series and shorts, split into sections: Full saga, Doomsday prep, Essentials, MCU only, X-Men, Legacy Marvel TV (Netflix shows, Agents of S.H.I.E.L.D. etc.), Sony Spider-Man, Fantastic Four, early Marvel films, and shorts & specials.
  
 The MCU is in story order. The X-Men, Sony and early films are kept together in blocks, placed just before the MCU film that needs them (e.g. the older Spider-Man films come right before No Way Home). There's also a release order view, filters, search and a hide-watched toggle.
+
+You can unlock badges, share a progress image, sync your progress to another device with a code, and install it on your phone as an app (it works offline too).
  
 ## Running locally
  

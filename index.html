@@ -6,9 +6,16 @@
 <title>MCU Watch Order</title>
 <meta name="description" content="An interactive MCU watch order tracker: story order, release order, Doomsday prep, X-Men, Spider-Man and more. Tick titles off as you watch.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#06060c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MCU Order">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=25">
 </head>
 <body id="top">
 <canvas id="stars"></canvas><div class="glow"></div>
@@ -38,6 +45,12 @@
         <div><b id="left">0</b><small>to go</small></div>
         <div><b id="hrs">0</b><small>hours left</small></div>
         <button class="next" id="next" type="button"><small>Up next</small><b id="nextTitle">–</b></button>
+        <div class="tools">
+          <button id="shareBtn" type="button">Share</button>
+          <button id="syncBtn" type="button">Sync</button>
+          <button id="badgeBtn" type="button" aria-controls="badgeDrawer" aria-expanded="false">Badges <span id="badgeCount">0/10</span></button>
+          <button id="installBtn" type="button" hidden>Install app</button>
+        </div>
       </div>
     </div>
   </header>
@@ -75,8 +88,52 @@
   </div>
 </footer>
 
-<script src="js/data.js?v=20"></script>
-<script src="js/app.js?v=20"></script>
-<script src="js/stars.js?v=20"></script>
+<div class="panel" id="syncPanel" hidden role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <h2 id="syncTitle">Sync your progress</h2>
+    <p>Copy this code, then paste it on your other device to carry on where you left off. It includes everything you've ticked.</p>
+    <textarea id="myCode" readonly rows="3" aria-label="Your progress code"></textarea>
+    <button class="primary" id="copyCode" type="button">Copy my code</button>
+    <hr>
+    <label for="codeIn">Got a code from another device?</label>
+    <textarea id="codeIn" rows="3" placeholder="Paste a code that starts with MCU1-"></textarea>
+    <button class="primary" id="loadCode" type="button">Load progress</button>
+    <p class="msg" id="codeMsg" role="alert"></p>
+  </div>
+</div>
+
+<div class="panel" id="sharePanel" hidden role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <h2 id="shareTitle">Share your progress</h2>
+    <canvas id="shareCanvas" aria-label="Your progress image"></canvas>
+    <p id="shareText"></p>
+    <div class="row">
+      <button class="primary" id="nativeShare" type="button" hidden>Share…</button>
+      <button class="primary" id="saveImg" type="button">Save image</button>
+      <button id="copyShare" type="button">Copy text and link</button>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="badgeDrawer" aria-hidden="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head">
+    <div><h2 id="drawerTitle">Badges</h2><span id="drawerCount">0 of 10 unlocked</span></div>
+    <button class="x" id="closeDrawer" type="button" aria-label="Close badges">✕</button>
+  </div>
+  <p class="drawer-note">Tick titles as you watch to unlock these. Each one shows what you need and how close you are.</p>
+  <ul class="badges" id="badges"></ul>
+</aside>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top">↑</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js?v=25"></script>
+<script src="js/app.js?v=25"></script>
+<script src="js/stars.js?v=25"></script>
+<script src="js/features.js?v=25"></script>
 </body>
 </html>

@@ -70,21 +70,137 @@ function drawBadges() {
   $("drawerCount").textContent = `${earned.size} of ${BADGES.length} unlocked`;
 }
 
-// badges drawer: slides in from the right
-function setDrawer(open) {
-  const wasOpen = $("badgeDrawer").classList.contains("open");
-  if (!open && !wasOpen) return;
-  $("badgeDrawer").classList.toggle("open", open);
-  $("badgeDrawer").setAttribute("aria-hidden", !open);
-  $("badgeBtn").setAttribute("aria-expanded", open);
-  document.body.classList.toggle("drawer-open", open);
-  if (open) $("closeDrawer").focus();
-  else $("badgeBtn").focus();
+// side drawers: badges slide in from the right, progress from the left
+const drawers = {
+  badges:   {box: "badgeDrawer", btn: "badgeBtn", close: "closeDrawer"},
+  progress: {box: "progDrawer",  btn: "menuBtn",  close: "closeProg"},
+};
+let drawerOpener = null;
+const wide = matchMedia("(min-width: 1100px)");
+const SIDE_KEY = "mcu-sidebar-closed";
+let sideClosed = false;
+try { sideClosed = localStorage.getItem(SIDE_KEY) === "1"; } catch (e) {}
+
+// on desktop the sidebar sits beside the page; ✕ tucks it away and ☰ brings it back
+function setSide(closed) {
+  sideClosed = closed;
+  try { localStorage.setItem(SIDE_KEY, closed ? "1" : "0"); } catch (e) {}
+  syncWide();
+  if (wide.matches) (closed ? $("menuBtn") : $("closeProg")).focus();
 }
-$("badgeBtn").addEventListener("click", () => setDrawer(true));
-$("closeDrawer").addEventListener("click", () => setDrawer(false));
+function syncWide() {
+  document.body.classList.toggle("side-closed", wide.matches && sideClosed);
+  const shown = wide.matches ? !sideClosed : $("progDrawer").classList.contains("open");
+  $("progDrawer").setAttribute("aria-hidden", String(!shown));
+  $("menuBtn").setAttribute("aria-expanded", String(shown));
+  if (wide.matches && $("progDrawer").classList.contains("open")) setDrawer(false);
+}
+wide.addEventListener("change", syncWide);
+
+function setDrawer(open, name = "badges") {
+  if (name === "progress" && wide.matches) { if (open) setSide(false); return; }
+  if (!open) {
+    const shown = Object.values(drawers).filter(d => $(d.box).classList.contains("open"));
+    if (!shown.length) return;
+    for (const d of shown) {
+      $(d.box).classList.remove("open");
+      $(d.box).setAttribute("aria-hidden", "true");
+      $(d.btn).setAttribute("aria-expanded", "false");
+    }
+    document.body.classList.remove("drawer-open");
+    (drawerOpener || $(shown[0].btn)).focus();
+    drawerOpener = null;
+    return;
+  }
+  const d = drawers[name];
+  for (const other of Object.values(drawers)) if (other !== d) {
+    $(other.box).classList.remove("open");
+    $(other.box).setAttribute("aria-hidden", "true");
+    $(other.btn).setAttribute("aria-expanded", "false");
+  }
+  if (!document.body.classList.contains("drawer-open")) drawerOpener = document.activeElement;
+  $(d.box).classList.add("open");
+  $(d.box).setAttribute("aria-hidden", "false");
+  $(d.btn).setAttribute("aria-expanded", "true");
+  document.body.classList.add("drawer-open");
+  $(d.close).focus();
+}
+for (const [name, d] of Object.entries(drawers)) {
+  $(d.btn).addEventListener("click", () => setDrawer(true, name));
+  $(d.close).addEventListener("click", () => name === "progress" && wide.matches ? setSide(true) : setDrawer(false));
+}
 $("drawerBackdrop").addEventListener("click", () => setDrawer(false));
-$("toast").addEventListener("click", () => { if ($("toast").dataset.badge) setDrawer(true); });
+// ---------- section dropdown under the title ----------
+function setMenu(open) {
+  if ($("secMenu").hidden === !open) return;
+  $("secMenu").hidden = !open;
+  $("secBtn").setAttribute("aria-expanded", String(open));
+  if (open) ($("secMenu").querySelector("[aria-selected=true]") || $("secMenu").querySelector("[role=option]")).focus();
+}
+$("secBtn").addEventListener("click", () => setMenu($("secMenu").hidden));
+$("secMenu").addEventListener("click", e => {
+  const o = e.target.closest("[data-go]");
+  if (!o) return;
+  setMenu(false);
+  document.querySelector(`#paths [data-mode="${o.dataset.go}"]`).click();
+  $("secBtn").focus();
+});
+$("secMenu").addEventListener("keydown", e => {
+  const opts = [...$("secMenu").querySelectorAll("[role=option]")];
+  const i = opts.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") { e.preventDefault(); opts[Math.min(i + 1, opts.length - 1)].focus(); }
+  if (e.key === "ArrowUp")   { e.preventDefault(); opts[Math.max(i - 1, 0)].focus(); }
+  if (e.key === "Home")      { e.preventDefault(); opts[0].focus(); }
+  if (e.key === "End")       { e.preventDefault(); opts[opts.length - 1].focus(); }
+  if (e.key === "Tab") setMenu(false);
+});
+document.addEventListener("click", e => { if (!$("secPick").contains(e.target)) setMenu(false); });
+$("toast").addEventListener("click", () => { if ($("toast").dataset.badge) setDrawer(true, "badges"); });
+
+// tapping the ring also opens the progress drawer
+$("ring").addEventListener("click", () => setDrawer(true, "progress"));
+$("sideBrand").addEventListener("click", () => setDrawer(false));
+$("ring").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setDrawer(true, "progress"); }
+});
+
+// ---------- progress for every section ----------
+const SECTIONS = [...document.querySelectorAll("#paths [data-mode]")].map(b => ({mode: b.dataset.mode, name: b.textContent.trim()}));
+
+function drawProgress() {
+  $("secs").innerHTML = SECTIONS.map(s => {
+    const list = app.getList(s.mode);
+    const done = list.filter(d => has(d.title)).length;
+    const pct = list.length ? Math.round(done / list.length * 100) : 0;
+    const hrs = Math.round(list.filter(d => !has(d.title)).reduce((t, d) => t + d.min, 0) / 60);
+    const current = s.mode === app.mode;
+    return `<li><button type="button" class="sec${current ? " on" : ""}${done === list.length ? " full" : ""}" data-go="${s.mode}">
+      <div class="sec-top"><b>${s.name}</b><span>${pct}%</span></div>
+      <i class="badge-bar"><i style="width:${pct}%"></i></i>
+      <small>${done} / ${list.length} watched · ${done === list.length ? "Complete!" : hrs + "h left"}${current ? " · Viewing" : ""}</small>
+    </button></li>`;
+  }).join("");
+  const all = new Set(SECTIONS.flatMap(s => app.getList(s.mode).map(d => d.title)));
+  const seen = [...all].filter(has).length;
+  $("progSum").textContent = `${seen} of ${all.size} titles watched`;
+  $("secName").textContent = SECTIONS.find(s => s.mode === app.mode).name;
+  $("secMenu").innerHTML = SECTIONS.map(s => {
+    const list = app.getList(s.mode);
+    const pct = list.length ? Math.round(list.filter(d => has(d.title)).length / list.length * 100) : 0;
+    const on = s.mode === app.mode;
+    return `<li><button type="button" role="option" aria-selected="${on}" data-go="${s.mode}"${on ? ' class="on"' : ""}><span>${s.name}</span><small>${pct}%</small></button></li>`;
+  }).join("");
+}
+$("secs").addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if (!b) return;
+  setDrawer(false);
+  document.querySelector(`#paths [data-mode="${b.dataset.go}"]`).click();
+  document.querySelector(".bar").scrollIntoView({behavior: "smooth", block: "start"});
+});
+app.onRender(drawProgress);
+drawProgress();
+syncWide();
 
 app.onRender(() => {
   const now = new Set(BADGES.filter(b => b.test()).map(b => b.id));
@@ -131,7 +247,11 @@ function closePanels() {
 }
 for (const btn of document.querySelectorAll("[data-close]")) btn.addEventListener("click", closePanels);
 for (const p of document.querySelectorAll(".panel")) p.addEventListener("click", e => { if (e.target === p) closePanels(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closePanels(); setDrawer(false); } });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!$("secMenu").hidden) { setMenu(false); $("secBtn").focus(); return; }
+  closePanels(); setDrawer(false);
+});
 
 async function copyText(text, btn) {
   try {

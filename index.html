@@ -15,10 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="MCU Order">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=26">
+<link rel="stylesheet" href="css/style.css?v=30">
 </head>
 <body id="top">
 <canvas id="stars"></canvas><div class="glow"></div>
+<button class="menu" id="menuBtn" type="button" aria-controls="progDrawer" aria-expanded="false" aria-label="Open sections">☰</button>
 
 <div class="wrap">
   <header>
@@ -26,7 +27,11 @@
       <span class="badge"><i class="spark"></i>Stay for the post-credits scenes, unless a title says to skip</span>
       <h1>The MCU<br>Watch Order</h1>
       <p class="lead">The MCU, X-Men, Spider-Man, Fantastic Four and more, in story order or release order. Tap a title to tick it off, and your progress saves automatically.</p>
-      <div class="paths" id="paths">
+      <div class="sec-pick" id="secPick">
+        <button class="sec-chip" id="secBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="secMenu"><small>Section</small><b id="secName">Full saga</b><span class="caret" aria-hidden="true">▾</span></button>
+        <ul class="sec-menu" id="secMenu" role="listbox" aria-label="Sections" hidden></ul>
+      </div>
+      <div class="paths" id="paths" hidden>
         <button data-mode="all" class="on">Full saga</button>
         <button data-mode="doom">Doomsday prep</button>
         <button data-mode="ess">Essentials only</button>
@@ -40,7 +45,7 @@
       </div>
     </div>
     <div class="ringbox">
-      <div class="ring" id="ring"><div><b id="pct">0%</b><span id="cnt">0 / 0 watched</span></div></div>
+      <div class="ring" id="ring" role="button" tabindex="0" aria-label="Show progress for every section"><div><b id="pct">0%</b><span id="cnt">0 / 0 watched</span></div></div>
       <div class="stats">
         <div><b id="left">0</b><small>to go</small></div>
         <div><b id="hrs">0</b><small>hours left</small></div>
@@ -127,13 +132,26 @@
   <ul class="badges" id="badges"></ul>
 </aside>
 
+<aside class="drawer left" id="progDrawer" aria-hidden="true" aria-label="Sections">
+  <div class="drawer-head side-head">
+    <a class="side-brand" href="#top" id="sideBrand"><img src="favicon.svg" alt="" width="34" height="34"><span>MCU Watch Order</span></a>
+    <button class="x" id="closeProg" type="button" aria-label="Close sections">✕</button>
+  </div>
+  <p class="side-sum" id="progSum">0 of 0 titles watched</p>
+  <ul class="secs" id="secs"></ul>
+  <div class="side-links">
+    <a href="https://github.com/scn01/mcu-watch-order" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://marvelwatchlist.com/" target="_blank" rel="noopener">MCU Watchlist</a>
+  </div>
+</aside>
+
 <button class="to-top" id="toTop" type="button" aria-label="Back to top">↑</button>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=26"></script>
-<script src="js/app.js?v=26"></script>
-<script src="js/stars.js?v=26"></script>
-<script src="js/features.js?v=26"></script>
+<script src="js/data.js?v=30"></script>
+<script src="js/app.js?v=30"></script>
+<script src="js/stars.js?v=30"></script>
+<script src="js/features.js?v=30"></script>
 </body>
 </html>

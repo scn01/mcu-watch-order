@@ -112,12 +112,18 @@ function inSection(d, mode = state.mode) {
     case "ff":     return isFF(d);
     case "early":  return d.phase === 9;
     case "shorts": return d.type === "special";
+    case "anim":   return ANIMATED.includes(d.title);
   }
   return false;
 }
 
+// animated side stories: their own section, and none are needed for the main story
+const ANIMATED = ["What If...? · Season 1", "What If...? · Season 2", "What If...? · Season 3",
+  "Your Friendly Neighborhood Spider-Man", "Eyes of Wakanda", "Marvel Zombies",
+  "X-Men '97 · Season 1", "X-Men '97 · Season 2", "I Am Groot · Season 1", "I Am Groot · Season 2"];
+
 // kept in their own sections, but left out of full saga (nothing else connects to them)
-const SAGA_SKIP = ["Madame Web", "Kraven the Hunter", "The New Mutants", "Morbius", "X-Men '97 · Season 1", "X-Men '97 · Season 2"];
+const SAGA_SKIP = ["Madame Web", "Kraven the Hunter", "The New Mutants", "Morbius", ...ANIMATED];
 
 // the only shorts/specials in full saga: later titles pick up from them
 const SAGA_SPECIALS = ["All Hail the King", "The Guardians of the Galaxy Holiday Special", "The Punisher: One Last Kill"];

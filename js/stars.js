@@ -5,9 +5,12 @@ const ctx = canvas.getContext("2d");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let stars = [];
 
+let lastWidth = 0;
 function resize() {
-  canvas.width = innerWidth * devicePixelRatio;
   canvas.height = innerHeight * devicePixelRatio;
+  if (innerWidth === lastWidth) return;   // height-only change (phone address bar): keep the stars
+  lastWidth = innerWidth;
+  canvas.width = innerWidth * devicePixelRatio;
   const count = Math.min(260, Math.floor(innerWidth / 4));
   stars = [];
   for (let i = 0; i < count; i++) {

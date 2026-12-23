@@ -211,3 +211,8 @@ html,body{overflow-x:hidden}
 .toast{transform:translate(-50%,16px)}
 .toast.show{transform:translate(-50%,0)}
 @media(max-width:600px){input,textarea,select{font-size:16px!important}}
+
+/* Share / Sync / Badges buttons: always fit, even on narrow phones */
+.stats .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.tools button{min-width:0;padding:9px 6px;white-space:normal;line-height:1.2}
+#badgeCount{white-space:nowrap}

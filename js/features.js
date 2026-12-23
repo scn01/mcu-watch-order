@@ -288,9 +288,14 @@ if (isIOS && !standalone) $("installBtn").hidden = false;
 $("installBtn").addEventListener("click", async () => {
   if (installEvent) {
     installEvent.prompt();
-    await installEvent.userChoice;
+    const {outcome} = await installEvent.userChoice;
     installEvent = null;
-    $("installBtn").hidden = true;
+    $("installBtn").hidden = true;   // Chrome only lets us ask once per visit
+    if (outcome === "accepted") {
+      toast(`<b>Installing…</b><span>Look for "MCU Order" in your app drawer or home screen in a few seconds.</span>`);
+    } else {
+      toast(`<b>Not installed</b><span>You can install it any time from the browser's ⋮ menu → "Install app".</span>`);
+    }
   } else {
     toast(`<b>Add to Home Screen</b><span>Tap the Share button in Safari, then "Add to Home Screen".</span>`);
   }

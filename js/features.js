@@ -5,6 +5,8 @@ const $ = id => document.getElementById(id);
 const has = t => app.watched.has(t);
 const titles = mode => app.getList(mode).map(d => d.title);
 const allOf = list => list.length > 0 && list.every(has);
+const prog = d => app.progress(d);
+const pctOf = list => list.length ? Math.floor(list.reduce((s, d) => s + prog(d), 0) / list.length * 100) : 0;
 
 // ---------- toast ----------
 let toastTimer;
@@ -171,8 +173,8 @@ function drawProgress() {
   $("secs").innerHTML = SECTIONS.map(s => {
     const list = app.getList(s.mode);
     const done = list.filter(d => has(d.title)).length;
-    const pct = list.length ? Math.round(done / list.length * 100) : 0;
-    const hrs = Math.round(list.filter(d => !has(d.title)).reduce((t, d) => t + d.min, 0) / 60);
+    const pct = pctOf(list);
+    const hrs = Math.round(list.reduce((t, d) => t + (1 - prog(d)) * d.min, 0) / 60);
     const current = s.mode === app.mode;
     return `<li><button type="button" class="sec${current ? " on" : ""}${done === list.length ? " full" : ""}" data-go="${s.mode}">
       <div class="sec-top"><b>${s.name}</b><span>${pct}%</span></div>
@@ -186,7 +188,7 @@ function drawProgress() {
   $("secName").textContent = SECTIONS.find(s => s.mode === app.mode).name;
   $("secMenu").innerHTML = SECTIONS.map(s => {
     const list = app.getList(s.mode);
-    const pct = list.length ? Math.round(list.filter(d => has(d.title)).length / list.length * 100) : 0;
+    const pct = pctOf(list);
     const on = s.mode === app.mode;
     return `<li><button type="button" role="option" aria-selected="${on}" data-go="${s.mode}"${on ? ' class="on"' : ""}><span>${s.name}</span><small>${pct}%</small></button></li>`;
   }).join("");
@@ -267,11 +269,21 @@ async function copyText(text, btn) {
 }
 
 // ---------- sync codes ----------
-// code = "MCU1-" + base64 of {n: list size, w: watched titles as a bit list}
+// code = "MCU1-" + base64 of {n: list size, w: watched titles as a bit list,
+//   e: part-watched series "index:1.2.3", h: finish dates "index:day"} (numbers in base 36)
+const DAY = 864e5;
+// dates travel as "days since 1970" for the local calendar date, so they never shift a day between time zones
+const localDay = t => { const x = new Date(t); return Math.round(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / DAY); };
+const fromLocalDay = n => { const x = new Date(n * DAY); return new Date(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate(), 12).getTime(); };
 function makeCode() {
   const bits = new Uint8Array(Math.ceil(app.DATA.length / 8));
   app.DATA.forEach((d, i) => { if (has(d.title)) bits[i >> 3] |= 1 << (i & 7); });
-  const json = JSON.stringify({n: app.DATA.length, w: btoa(String.fromCharCode(...bits))});
+  const e = [], h = [];
+  app.DATA.forEach((d, i) => {
+    if (app.eps[d.title]) e.push(i.toString(36) + ":" + app.eps[d.title].map(k => k.toString(36)).join("."));
+    if (app.history[d.title]) h.push(i.toString(36) + ":" + localDay(app.history[d.title]).toString(36));
+  });
+  const json = JSON.stringify({n: app.DATA.length, w: btoa(String.fromCharCode(...bits)), e: e.join(","), h: h.join(",")});
   return "MCU1-" + btoa(json);
 }
 
@@ -283,7 +295,15 @@ function readCode(code) {
   const bits = Uint8Array.from(atob(data.w), c => c.charCodeAt(0));
   const watched = [];
   app.DATA.forEach((d, i) => { if (bits[i >> 3] & (1 << (i & 7))) watched.push(d.title); });
-  return {watched, sameList: data.n === app.DATA.length};
+  const pairs = s => (typeof s === "string" && s ? s.split(",") : []).map(p => p.split(":"))
+    .map(([i, v]) => [app.DATA[parseInt(i, 36)], v]).filter(([d, v]) => d && v);
+  const eps = {}, history = {};
+  for (const [d, v] of pairs(data.e)) {
+    const list = v.split(".").map(k => parseInt(k, 36)).filter(k => k >= 1 && k <= app.epCount(d));
+    if (list.length && !watched.includes(d.title)) eps[d.title] = list;
+  }
+  for (const [d, v] of pairs(data.h)) if (watched.includes(d.title)) history[d.title] = fromLocalDay(parseInt(v, 36));
+  return {watched, eps, history: data.h === undefined ? null : history, sameList: data.n === app.DATA.length};
 }
 
 $("syncBtn").addEventListener("click", () => {
@@ -296,9 +316,9 @@ $("copyCode").addEventListener("click", e => copyText($("myCode").value, e.curre
 $("loadCode").addEventListener("click", () => {
   const msg = $("codeMsg");
   try {
-    const {watched, sameList} = readCode($("codeIn").value);
+    const {watched, eps, history, sameList} = readCode($("codeIn").value);
     if (!confirm(`Load ${watched.length} watched titles? This replaces the progress on this device.`)) return;
-    app.replaceProgress(watched);
+    app.replaceProgress(watched, eps, history);
     closePanels();
     toast(`<b>Progress loaded</b><span>${watched.length} titles ticked${sameList ? "" : " (made on an older version of the list)"}</span>`);
   } catch (err) {
@@ -307,12 +327,118 @@ $("loadCode").addEventListener("click", () => {
   }
 });
 
+// ---------- stats & history ----------
+const CATS = [["MCU", "m"], ["X-Men", "b"], ["Sony Spider-Man", "s"], ["Fantastic Four", "f"], ["Legacy TV", "l"], ["Early Marvel", "r"]];
+const esc = s => s.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+let showAllHistory = false, editDates = false;
+
+// date <-> "YYYY-MM-DD" for date pickers (local time, midday so it never slips a day)
+const pad = n => String(n).padStart(2, "0");
+const toInput = t => { const x = new Date(t); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
+const fromInput = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d, 12).getTime(); };
+const today = () => toInput(Date.now());
+
+function drawStats() {
+  const D = app.DATA;
+  const mins = D.reduce((s, d) => s + prog(d) * d.min, 0);
+  const finished = D.filter(d => has(d.title)).length;
+  const epsSeen = D.reduce((s, d) => s + (has(d.title) ? app.epCount(d) : (app.eps[d.title] || []).length), 0);
+  const dated = D.filter(d => app.history[d.title]).map(d => ({d, t: app.history[d.title]})).sort((a, b) => b.t - a.t);
+  const undated = D.filter(d => has(d.title) && !app.history[d.title]);
+  const now = new Date();
+  const monthKey = t => { const x = new Date(t); return x.getFullYear() * 12 + x.getMonth(); };
+  const thisMonth = dated.filter(x => monthKey(x.t) === monthKey(now)).length;
+
+  $("statTiles").innerHTML = [
+    [Math.round(mins / 60), "hours watched"], [finished, "titles finished"],
+    [epsSeen, "episodes watched"], [thisMonth, "finished this month"]
+  ].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join("");
+
+  $("statCats").innerHTML = CATS.map(([name, k]) => {
+    const list = D.filter(d => app.category(d)[0] === name);
+    const done = list.filter(d => has(d.title)).length;
+    const pct = pctOf(list);
+    return `<li style="--c:var(--k-${k})"><div><b>${name}</b><span>${done} / ${list.length}</span></div><i class="badge-bar"><i style="width:${pct}%"></i></i></li>`;
+  }).join("");
+
+  // history, newest first, grouped by day
+  const shown = showAllHistory || editDates ? dated : dated.slice(0, 15);
+  const picker = (d, t) => `<input type="date" data-date="${d.id}" max="${today()}" min="1970-01-01"${t ? ` value="${toInput(t)}"` : ""} aria-label="When you watched ${esc(d.title)}">`;
+  let html = "", lastDay = "";
+  for (const {d, t} of shown) {
+    const day = new Date(t).toLocaleDateString(undefined, {weekday: "short", day: "numeric", month: "short", year: "numeric"});
+    if (day !== lastDay) { if (lastDay) html += "</ul>"; html += `<h4>${day}</h4><ul>`; lastDay = day; }
+    html += `<li style="--c:var(--k-${app.category(d)[1]})"><span>${esc(d.title)}</span>${editDates ? picker(d, t) : ""}</li>`;
+  }
+  if (lastDay) html += "</ul>";
+  if (!dated.length && !undated.length) html = `<p class="hist-empty">Nothing here yet. Tick a title and it'll show up with today's date.</p>`;
+
+  // titles ticked before dates were saved: let them be dated
+  if (undated.length) {
+    html += `<div class="nodate">
+      <h4>No date yet · ${undated.length}</h4>
+      <p>These were ticked before dates were saved. Pick when you watched each one, or give them all the same date.</p>
+      <div class="bulk">
+        <input type="date" id="bulkDate" max="${today()}" min="1970-01-01" aria-label="One date for all of them" aria-describedby="bulkMsg">
+        <button type="button" id="bulkSet">Set for all ${undated.length}</button>
+      </div>
+      <p class="date-msg" id="bulkMsg" aria-live="polite"></p>
+      <ul>${undated.map(d => `<li style="--c:var(--k-${app.category(d)[1]})"><span>${esc(d.title)}</span>${picker(d, 0)}</li>`).join("")}</ul>
+    </div>`;
+  }
+  $("history").innerHTML = html;
+  $("moreHistory").hidden = editDates || dated.length <= 15;
+  $("moreHistory").textContent = showAllHistory ? "Show less" : `Show all ${dated.length}`;
+  $("editDates").hidden = !dated.length;
+  $("editDates").textContent = editDates ? "Done editing dates" : "Edit dates";
+  $("editDates").setAttribute("aria-pressed", String(editDates));
+}
+
+function dateOk(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= today() && v >= "1970-01-01"; }
+
+// pick a date for one title
+$("history").addEventListener("change", e => {
+  const input = e.target.closest("input[data-date]");
+  if (!input || !dateOk(input.value)) return;
+  const d = app.DATA[+input.dataset.date];
+  app.setDate(d.title, fromInput(input.value));
+  drawStats();
+  $("history").querySelector(`input[data-date="${d.id}"]`)?.focus();
+});
+// one date for all the undated ones
+$("history").addEventListener("click", e => {
+  if (!e.target.closest("#bulkSet")) return;
+  const v = $("bulkDate").value;
+  if (!dateOk(v)) {
+    $("bulkMsg").textContent = !v ? "Pick a date first." : v > today() ? "Pick a date that isn't in the future." : "Pick a date from 1970 onwards.";
+    $("bulkDate").focus();
+    return;
+  }
+  const n = app.DATA.filter(d => has(d.title) && !app.history[d.title]);
+  for (const d of n) app.setDate(d.title, fromInput(v));
+  drawStats();
+  toast(`<b>Dates added</b><span>${n.length} title${n.length === 1 ? "" : "s"} set to ${new Date(fromInput(v)).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"})}</span>`);
+  $("editDates").focus();
+});
+$("history").addEventListener("input", e => { if (e.target.id === "bulkDate") $("bulkMsg").textContent = ""; });
+
+$("statsBtn").addEventListener("click", () => {
+  setDrawer(false);
+  showAllHistory = false;
+  editDates = false;
+  drawStats();
+  openPanel("statsPanel");
+});
+$("moreHistory").addEventListener("click", () => { showAllHistory = !showAllHistory; drawStats(); });
+$("editDates").addEventListener("click", () => { editDates = !editDates; drawStats(); $("editDates").focus(); });
+app.onRender(() => { if (!$("statsPanel").hidden) drawStats(); });
+
 // ---------- share image ----------
 function drawShare() {
   const c = $("shareCanvas"), g = c.getContext("2d");
   const W = c.width = 1080, H = c.height = 1350;
   const list = app.getList(), done = list.filter(d => has(d.title)).length;
-  const pct = list.length ? Math.round(done / list.length * 100) : 0;
+  const pct = pctOf(list);
   const section = document.querySelector("#paths button.on")?.textContent || "Full saga";
   const heading = getComputedStyle(document.querySelector("h1")).fontFamily;
 

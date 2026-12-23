@@ -233,6 +233,12 @@ function burst() {
   }
 }
 
+// keep <html> locked whenever <body> is (for browsers without :has support)
+new MutationObserver(() => {
+  const b = document.body.classList;
+  document.documentElement.classList.toggle("locked", b.contains("panel-open") || b.contains("drawer-open"));
+}).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+
 // ---------- panels (sync + share) ----------
 let opener = null;
 function openPanel(id) {

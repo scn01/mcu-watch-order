@@ -11,16 +11,57 @@ const PHASES = {
 const RANK = {0: 0, 9: 1, 7: 2, 8: 3, 1: 4, 2: 5, 3: 6, 4: 7, 5: 8, 6: 9};
 const TYPES = {film: "Film", tv: "Series", special: "Special"};
 
-// saved progress (list of titles)
-const KEY = "mcu-watched-v2";
-let watched = new Set();
+// saved progress: finished titles, part-watched series and the date each title was finished
+const KEY = "mcu-watched-v2", EKEY = "mcu-eps-v1", HKEY = "mcu-history-v1";
+const EPS = window.EPS || {};
+let watched = new Set(), eps = {}, history = {};
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
   watched = new Set(saved.filter(t => typeof t === "string"));
+  eps = JSON.parse(localStorage.getItem(EKEY) || "{}") || {};
+  history = JSON.parse(localStorage.getItem(HKEY) || "{}") || {};
 } catch (e) {}
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify([...watched])); } catch (e) {}
+  try {
+    localStorage.setItem(KEY, JSON.stringify([...watched]));
+    localStorage.setItem(EKEY, JSON.stringify(eps));
+    localStorage.setItem(HKEY, JSON.stringify(history));
+  } catch (e) {}
+}
+
+const epCount = d => EPS[d.title] || 0;
+const range = n => Array.from({length: n}, (_, i) => i + 1);
+
+// throw away anything odd in saved data (bad episode numbers, unknown titles, wrong formats)
+{
+  const plain = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  const count = t => EPS[t] || 0;
+  const cleanEps = {}, cleanHistory = {};
+  for (const [t, list] of Object.entries(plain(eps))) {
+    if (!Array.isArray(list) || !count(t) || watched.has(t)) continue;
+    const ok = [...new Set(list.filter(k => Number.isInteger(k) && k >= 1 && k <= count(t)))].sort((a, b) => a - b);
+    if (ok.length === count(t)) watched.add(t);
+    else if (ok.length) cleanEps[t] = ok;
+  }
+  for (const [t, time] of Object.entries(plain(history))) {
+    if (watched.has(t) && Number.isFinite(time) && time > 0) cleanHistory[t] = time;
+  }
+  eps = cleanEps;
+  history = cleanHistory;
+}
+
+// how much of a title is watched, from 0 to 1
+function progress(d) {
+  if (watched.has(d.title)) return 1;
+  const n = epCount(d);
+  return n && eps[d.title] ? eps[d.title].length / n : 0;
+}
+
+function setWatched(title, on) {
+  if (on) { watched.add(title); history[title] = history[title] || Date.now(); }
+  else { watched.delete(title); delete history[title]; }
+  delete eps[title];
 }
 
 try { localStorage.removeItem("mcu-ratings-v1"); } catch (e) {}   // ratings were removed
@@ -108,8 +149,23 @@ function getList(mode = state.mode) {
   return list;
 }
 
+function episodes(d) {
+  const n = epCount(d);
+  if (!n) return "";
+  const seen = watched.has(d.title) ? range(n) : (eps[d.title] || []);
+  const open = openEps.has(d.title);
+  let html = `<button type="button" class="eps-toggle" data-eps aria-expanded="${open}">Episodes <span>${seen.length}/${n}</span><i aria-hidden="true">▾</i></button>`;
+  if (open) {
+    html += `<div class="eps" role="group" aria-label="${esc(d.title)} episodes">` + range(n).map(k =>
+      `<button type="button" class="ep${seen.includes(k) ? " on" : ""}" data-ep="${k}" aria-pressed="${seen.includes(k)}">${k}</button>`).join("") + "</div>" +
+      `<div class="ep-all"><button type="button" data-all="1">Tick all</button><button type="button" data-all="0">Clear</button></div>`;
+  }
+  return html;
+}
+
 function card(d, n) {
   const done = watched.has(d.title);
+  const p = progress(d), part = p > 0 && p < 1;
   const final = d.title === "Avengers: Doomsday";
   const [catName, cat] = category(d);
   let tags = `<span class="pill ${cat}">${catName}</span>`;
@@ -120,15 +176,16 @@ function card(d, n) {
   else if (d.doom) tags += `<span class="pill d">Doomsday</span>`;
 
   return `
-    <div class="card${done ? " done" : ""}${final ? " final" : ""}" data-id="${d.id}"
-      role="checkbox" tabindex="0" aria-checked="${done}"
-      style="--c:var(--k-${cat});animation-delay:${Math.min(n * 18, 500)}ms">
+    <div class="card${done ? " done" : ""}${part ? " part" : ""}${final ? " final" : ""}" data-id="${d.id}"
+      role="checkbox" tabindex="0" aria-checked="${done ? "true" : part ? "mixed" : "false"}"
+      style="--c:var(--k-${cat});--pp:${Math.round(p * 100)}%;animation-delay:${Math.min(n * 18, 500)}ms">
       <div class="num">${String(n).padStart(2, "0")}</div>
       <div>
         <div class="t">${esc(d.title)}</div>
         <div class="meta">${d.rel.slice(0, 4)} · ${TYPES[d.type]} · ${formatTime(d.min)} ${tags}</div>
+        ${episodes(d)}
       </div>
-      <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5"><path d="M5 12l5 5L20 7"/></svg></div>
+      <div class="tick">${part ? `<b>${eps[d.title].length}/${epCount(d)}</b>` : ""}<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5"><path d="M5 12l5 5L20 7"/></svg></div>
     </div>`;
 }
 
@@ -160,10 +217,11 @@ function render(animate = true) {
   $("list").innerHTML = html;
   $("list").classList.toggle("still", !animate);
 
-  // stats
+  // stats (part-watched series count for their share of episodes)
   const done = list.filter(d => watched.has(d.title)).length;
-  const pct = list.length ? Math.round(done / list.length * 100) : 0;
-  const minsLeft = list.filter(d => !watched.has(d.title)).reduce((sum, d) => sum + d.min, 0);
+  const share = list.reduce((sum, d) => sum + progress(d), 0);
+  const pct = list.length ? Math.floor(share / list.length * 100) : 0;
+  const minsLeft = list.reduce((sum, d) => sum + (1 - progress(d)) * d.min, 0);
   $("ring").style.setProperty("--p", pct);
   $("pct").textContent = pct + "%";
   $("cnt").textContent = `${done} / ${list.length} watched`;
@@ -172,46 +230,98 @@ function render(animate = true) {
 
   for (const fn of hooks) fn();
 
-  // up next: first unwatched title in this section
+  // up next: first title in this section not finished yet
   const next = list.find(d => !watched.has(d.title));
-  $("nextTitle").textContent = next ? next.title : "All done!";
+  const nextEp = next && eps[next.title] ? range(epCount(next)).find(k => !eps[next.title].includes(k)) : 0;
+  $("nextTitle").textContent = next ? next.title + (nextEp ? ` · Ep ${nextEp}` : "") : "All done!";
   $("next").dataset.id = next ? next.id : "";
 }
 
 // lets features.js react to changes and read progress
 const hooks = [];
 window.MCU = {
-  DATA, STORY, byTitle, inSection, getList,
+  DATA, STORY, byTitle, inSection, getList, category, progress, epCount, formatTime,
   get watched() { return watched; },
+  get eps() { return eps; },
+  get history() { return history; },
   get mode() { return state.mode; },
   onRender: fn => hooks.push(fn),
-  replaceProgress(newWatched) {
+  replaceProgress(newWatched, newEps = {}, newHistory = null) {
     watched = new Set(newWatched);
+    eps = {};
+    for (const [t, list] of Object.entries(newEps || {})) if (!watched.has(t) && EPS[t]) eps[t] = list;   // a finished season needs no episode list
+    const old = history;
+    history = newHistory || {};
+    for (const t of watched) if (!history[t] && old[t]) history[t] = old[t];   // keep dates we already had
+    for (const t of Object.keys(history)) if (!watched.has(t)) delete history[t];
     save();
     render();
+  },
+  // set the date a finished title was watched (for titles ticked before dates were saved)
+  setDate(title, time) {
+    if (!watched.has(title)) return;
+    history[title] = time;
+    save();
   },
   render
 };
 
-function toggle(el) {
-  const id = el.dataset.id;
-  const title = DATA[+id].title;
-  if (watched.has(title)) watched.delete(title);
-  else watched.add(title);
+const openEps = new Set();   // series whose episode list is open
+
+// re-render, then put focus back where it was
+function redraw(id, selector) {
   save();
   render(false);
-  if (document.activeElement === document.body) {
-    $("list").querySelector(`.card[data-id="${id}"]`)?.focus();
+  if (document.activeElement === document.body || selector) {
+    const c = $("list").querySelector(`.card[data-id="${id}"]`);
+    (selector && c?.querySelector(selector) || c)?.focus();
   }
+}
+
+function toggle(el) {
+  const id = el.dataset.id, title = DATA[+id].title;
+  setWatched(title, !watched.has(title));   // ticks or unticks every episode too
+  redraw(id);
+}
+
+function toggleEp(el, k) {
+  const id = el.dataset.id, d = DATA[+id], n = epCount(d);
+  let seen = watched.has(d.title) ? range(n) : (eps[d.title] || []);
+  seen = seen.includes(k) ? seen.filter(x => x !== k) : [...seen, k].sort((a, b) => a - b);
+  if (seen.length === n) setWatched(d.title, true);
+  else {
+    if (watched.has(d.title)) setWatched(d.title, false);
+    if (seen.length) eps[d.title] = seen;
+    else delete eps[d.title];
+  }
+  redraw(id, `.ep[data-ep="${k}"]`);
 }
 
 $("list").addEventListener("click", e => {
   const el = e.target.closest(".card");
-  if (el) toggle(el);
+  if (!el) return;
+  if (e.target.closest("[data-eps]")) {
+    const title = DATA[+el.dataset.id].title;
+    openEps.has(title) ? openEps.delete(title) : openEps.add(title);
+    render(false);
+    $("list").querySelector(`.card[data-id="${el.dataset.id}"] [data-eps]`)?.focus();
+    return;
+  }
+  const ep = e.target.closest("[data-ep]");
+  if (ep) return toggleEp(el, +ep.dataset.ep);
+  const all = e.target.closest("[data-all]");
+  if (all) {
+    const on = all.dataset.all === "1", title = DATA[+el.dataset.id].title;
+    if (on ? !watched.has(title) : (watched.has(title) || eps[title])) setWatched(title, on);
+    return redraw(el.dataset.id, `[data-all="${all.dataset.all}"]`);
+  }
+  if (e.target.closest(".ep-all")) return;
+  if (e.target.closest(".eps")) return;   // gap between episode buttons
+  toggle(el);
 });
 $("list").addEventListener("keydown", e => {
   const el = e.target.closest(".card");
-  if (el && (e.key === " " || e.key === "Enter")) {
+  if (el && e.target === el && (e.key === " " || e.key === "Enter")) {
     e.preventDefault();
     toggle(el);
   }
@@ -257,8 +367,10 @@ $("hide").addEventListener("change", e => {
   render(false);
 });
 $("reset").addEventListener("click", () => {
-  if (watched.size && !confirm("Clear all your progress?")) return;
+  if ((watched.size || Object.keys(eps).length) && !confirm("Clear all your progress?")) return;
   watched.clear();
+  eps = {};
+  history = {};
   save();
   render();
 });

@@ -6,11 +6,17 @@ A watch-order tracker for the MCU (plus X-Men, Spider-Man and Fantastic Four) le
  
 ## What's in it
  
-146 films, series and shorts, split into sections: Full saga, Doomsday prep, Essentials, MCU only, X-Men, Legacy Marvel TV (Netflix shows, Agents of S.H.I.E.L.D. etc.), Sony Spider-Man, Fantastic Four, early Marvel films, and shorts & specials.
+145 films, series and shorts, split into sections: Full saga, Doomsday prep, Essentials, MCU only, X-Men, Legacy Marvel TV (Netflix shows, Agents of S.H.I.E.L.D. etc.), Sony Spider-Man, Fantastic Four, early Marvel films, and shorts & specials.
  
 The MCU is in story order. The X-Men, Sony and early films are kept together in blocks, placed just before the MCU film that needs them (e.g. the older Spider-Man films come right before No Way Home). There's also a release order view, filters, search and a hide-watched toggle.
-
-You can unlock badges, share a progress image, sync your progress to another device with a code, and install it on your phone as an app (it works offline too).
+ 
+Other features:
+ 
+- **Sidebar** with your progress in every section (always open on desktop, ☰ on phones), plus a section dropdown under the title
+- **Episode tracking** for series, so you can tick single episodes, or tick all / clear a whole season
+- **Stats & history** showing hours and episodes watched, progress by franchise, and the date you finished each title (you can add or edit dates too)
+- **Badges**, a **share image**, and **sync codes** to move your progress to another device
+- **Install** it on your phone as an app, and it works offline
  
 ## Running locally
  
@@ -31,7 +37,9 @@ Everything is in `js/data.js`. Each title is one row:
 // title, release, type, group, minutes, essential, doomsday
 ```
  
-Groups are 1-6 for MCU phases, 0 for X-Men, 7 for legacy TV, 8 for Sony and 9 for early films. To change the watch order, move the title in the `ORDER` list at the bottom of the file.
+Groups are 1-6 for MCU phases, 0 for X-Men, 7 for legacy TV, 8 for Sony and 9 for early films. To change the watch order, move the title in the `ORDER` list. Episode counts for series are in the `EPS` list at the bottom of the file, so if you add a new series, add its episode count there too.
+ 
+When you change any file, bump the `?v=` number in `index.html` and `sw.js` so browsers load the new version.
  
 ## Credits
  
@@ -42,4 +50,5 @@ Unofficial fan project, not affiliated with Marvel, Disney or Sony. All titles b
 ## License
  
 MIT, see [LICENSE](LICENSE).
+ 
  

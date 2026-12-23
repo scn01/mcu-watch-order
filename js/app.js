@@ -23,6 +23,8 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify([...watched])); } catch (e) {}
 }
 
+try { localStorage.removeItem("mcu-ratings-v1"); } catch (e) {}   // ratings were removed
+
 const state = {mode: "all", order: "story", type: "all", q: "", hide: false};
 
 function esc(s) {
@@ -53,8 +55,8 @@ function category(d) {
   return ["MCU", "m"];
 }
 
-function inSection(d) {
-  switch (state.mode) {
+function inSection(d, mode = state.mode) {
+  switch (mode) {
     case "all":    // no legacy tv, shorts or early films, apart from the exceptions below
       if (d.type === "special") return SAGA_SPECIALS.includes(d.title);
       if (d.phase === 7) return NETFLIX_DD.includes(d.title);
@@ -93,9 +95,9 @@ function moveBefore(list, titles, anchor) {
   return list;
 }
 
-function getList() {
-  let list = STORY.filter(inSection);
-  if (state.mode === "all") {
+function getList(mode = state.mode) {
+  let list = STORY.filter(d => inSection(d, mode));
+  if (mode === "all") {
     list = moveBefore(list, NETFLIX_DD, "Daredevil: Born Again · Season 1");
     list = moveBefore(list, CAMEO_FILMS, "Fantastic Four (2005)");
   }
@@ -168,11 +170,28 @@ function render(animate = true) {
   $("left").textContent = list.length - done;
   $("hrs").textContent = Math.round(minsLeft / 60);
 
+  for (const fn of hooks) fn();
+
   // up next: first unwatched title in this section
   const next = list.find(d => !watched.has(d.title));
   $("nextTitle").textContent = next ? next.title : "All done!";
   $("next").dataset.id = next ? next.id : "";
 }
+
+// lets features.js react to changes and read progress
+const hooks = [];
+window.MCU = {
+  DATA, STORY, byTitle, inSection, getList,
+  get watched() { return watched; },
+  get mode() { return state.mode; },
+  onRender: fn => hooks.push(fn),
+  replaceProgress(newWatched) {
+    watched = new Set(newWatched);
+    save();
+    render();
+  },
+  render
+};
 
 function toggle(el) {
   const id = el.dataset.id;

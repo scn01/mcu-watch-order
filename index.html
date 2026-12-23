@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="MCU Order">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=30">
+<link rel="stylesheet" href="css/style.css?v=40">
 </head>
 <body id="top">
 <canvas id="stars"></canvas><div class="glow"></div>
@@ -122,6 +122,19 @@
   </div>
 </div>
 
+<div class="panel" id="statsPanel" hidden role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+  <div class="sheet stats-sheet">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <h2 id="statsTitle">Stats &amp; history</h2>
+    <div class="tiles" id="statTiles"></div>
+    <h3>By franchise</h3>
+    <ul class="cats" id="statCats"></ul>
+    <div class="hist-head"><h3>Watch history</h3><button type="button" id="editDates" aria-pressed="false" hidden>Edit dates</button></div>
+    <div class="history" id="history"></div>
+    <button type="button" id="moreHistory" hidden>Show all</button>
+  </div>
+</div>
+
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="drawer" id="badgeDrawer" aria-hidden="true" aria-labelledby="drawerTitle">
   <div class="drawer-head">
@@ -139,6 +152,7 @@
   </div>
   <p class="side-sum" id="progSum">0 of 0 titles watched</p>
   <ul class="secs" id="secs"></ul>
+  <button class="side-stats" id="statsBtn" type="button">Stats &amp; history</button>
   <div class="side-links">
     <a href="https://github.com/scn01/mcu-watch-order" target="_blank" rel="noopener">GitHub</a>
     <a href="https://marvelwatchlist.com/" target="_blank" rel="noopener">MCU Watchlist</a>
@@ -149,9 +163,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=30"></script>
-<script src="js/app.js?v=30"></script>
-<script src="js/stars.js?v=30"></script>
-<script src="js/features.js?v=30"></script>
+<script src="js/data.js?v=40"></script>
+<script src="js/app.js?v=40"></script>
+<script src="js/stars.js?v=40"></script>
+<script src="js/features.js?v=40"></script>
 </body>
 </html>

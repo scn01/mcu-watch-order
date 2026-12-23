@@ -365,3 +365,7 @@ header{padding-top:84px}
 .ep-all button{flex:1;min-height:36px;border-radius:8px;cursor:pointer;font:600 12px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .ep-all button:hover{border-color:rgba(255,255,255,.35)}
 .ep-all button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* lock the page behind open panels and the phone sidebar (the page scrolls on <html>, so lock that too) */
+html:has(body.panel-open),html:has(body.drawer-open),html.locked{overflow:hidden}
+.panel,.sheet,.drawer,.secs,.sec-menu{overscroll-behavior:contain}

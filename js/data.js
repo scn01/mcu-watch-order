@@ -316,3 +316,23 @@ window.ORDER = [
 window.TIPS = {
   "Black Widow": "Skip the post-credits scene",
 };
+
+// episodes per series (for ticking single episodes)
+window.EPS = {
+  "WandaVision": 9, "The Falcon and the Winter Soldier": 6, "Loki · Season 1": 6, "What If...? · Season 1": 9,
+  "Hawkeye": 6, "Moon Knight": 6, "Ms. Marvel": 6, "She-Hulk: Attorney at Law": 9, "Secret Invasion": 6,
+  "Loki · Season 2": 6, "What If...? · Season 2": 9, "Echo": 5, "X-Men '97 · Season 1": 10, "X-Men '97 · Season 2": 9,
+  "Agatha All Along": 9, "What If...? · Season 3": 8, "Your Friendly Neighborhood Spider-Man": 10,
+  "Daredevil: Born Again · Season 1": 9, "Ironheart": 6, "Eyes of Wakanda": 4, "Marvel Zombies": 4, "Wonder Man": 8,
+  "Daredevil: Born Again · Season 2": 8, "VisionQuest": 8,
+  "Agent Carter · Season 1": 8, "Agent Carter · Season 2": 10,
+  "Agents of S.H.I.E.L.D. · Season 1": 22, "Agents of S.H.I.E.L.D. · Season 2": 22, "Agents of S.H.I.E.L.D. · Season 3": 22,
+  "Agents of S.H.I.E.L.D. · Season 4": 22, "Agents of S.H.I.E.L.D. · Season 5": 22, "Agents of S.H.I.E.L.D. · Season 6": 13,
+  "Agents of S.H.I.E.L.D. · Season 7": 13,
+  "Daredevil · Season 1": 13, "Daredevil · Season 2": 13, "Daredevil · Season 3": 13,
+  "Jessica Jones · Season 1": 13, "Jessica Jones · Season 2": 13, "Jessica Jones · Season 3": 13,
+  "Luke Cage · Season 1": 13, "Luke Cage · Season 2": 13, "Iron Fist · Season 1": 13, "Iron Fist · Season 2": 10,
+  "The Defenders": 8, "The Punisher · Season 1": 13, "The Punisher · Season 2": 13, "Inhumans": 8,
+  "Runaways · Season 1": 10, "Runaways · Season 2": 13, "Runaways · Season 3": 10,
+  "Cloak & Dagger · Season 1": 10, "Cloak & Dagger · Season 2": 10, "Helstrom": 10, "Blade: The Series": 13
+};

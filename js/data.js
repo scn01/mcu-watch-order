@@ -163,7 +163,6 @@ window.ORDER = [
   "Marvel One-Shot: Agent Carter",
   "Agent Carter · Season 1",
   "Agent Carter · Season 2",
-  "Captain Marvel",
   // early films
   "Blade",
   "Blade II",
@@ -233,6 +232,7 @@ window.ORDER = [
   "Agents of S.H.I.E.L.D. · Season 7",
   "Helstrom",
   // post endgame
+  "Captain Marvel",
   "Avengers: Endgame",
   "WandaVision",
   "The Falcon and the Winter Soldier",

@@ -121,7 +121,7 @@ function inSection(d, mode = state.mode) {
       return d.phase !== 9 || isFF(d) || CAMEO_FILMS.includes(d.title);
     case "doom":   return d.doom;
     case "ess":    return d.ess;
-    case "mcu":    return d.phase >= 1 && d.phase <= 6;
+    case "mcu":    return d.phase >= 1 && d.phase <= 6 && !isXMen97(d);   // X-Men '97 continues the 90s cartoon, not the MCU
     case "xmen":   return d.phase === 0 || isXMen97(d) || d.title === "Deadpool & Wolverine";
     case "legacy": return d.phase === 7;
     case "sony":   return d.phase === 8;
@@ -139,7 +139,7 @@ const ANIMATED = ["What If...? · Season 1", "What If...? · Season 2", "What If
   "X-Men '97 · Season 1", "X-Men '97 · Season 2", "I Am Groot · Season 1", "I Am Groot · Season 2"];
 
 // kept in their own sections, but left out of full saga (nothing else connects to them)
-const SAGA_SKIP = ["Madame Web", "Kraven the Hunter", "The New Mutants", "Morbius", ...ANIMATED];
+const SAGA_SKIP = ["Madame Web", "Spider-Noir", "Spider-Man: Into the Spider-Verse", "Spider-Man: Across the Spider-Verse", "Kraven the Hunter", "The New Mutants", "Morbius", ...ANIMATED];
 
 // the only shorts/specials in full saga: later titles pick up from them
 const SAGA_SPECIALS = ["All Hail the King", "The Guardians of the Galaxy Holiday Special", "The Punisher: One Last Kill"];

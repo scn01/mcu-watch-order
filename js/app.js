@@ -12,21 +12,25 @@ const RANK = {0: 0, 9: 1, 7: 2, 8: 3, 1: 4, 2: 5, 3: 6, 4: 7, 5: 8, 6: 9};
 const TYPES = {film: "Film", tv: "Series", special: "Special"};
 
 // saved progress: finished titles, part-watched series and the date each title was finished
-const KEY = "mcu-watched-v2", EKEY = "mcu-eps-v1", HKEY = "mcu-history-v1";
+const KEY = "mcu-watched-v2", EKEY = "mcu-eps-v1", HKEY = "mcu-history-v1", NKEY = "mcu-notes-v1";
 const EPS = window.EPS || {};
-let watched = new Set(), eps = {}, history = {};
+const NOTE_MAX = 500;
+let watched = new Set(), eps = {}, history = {}, notes = {};
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
   watched = new Set(saved.filter(t => typeof t === "string"));
   eps = JSON.parse(localStorage.getItem(EKEY) || "{}") || {};
   history = JSON.parse(localStorage.getItem(HKEY) || "{}") || {};
+  notes = JSON.parse(localStorage.getItem(NKEY) || "{}") || {};
 } catch (e) {}
+try { localStorage.removeItem("mcu-rewatch-v1"); } catch (e) {}
 
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify([...watched]));
     localStorage.setItem(EKEY, JSON.stringify(eps));
     localStorage.setItem(HKEY, JSON.stringify(history));
+    localStorage.setItem(NKEY, JSON.stringify(notes));
   } catch (e) {}
 }
 
@@ -49,6 +53,18 @@ const range = n => Array.from({length: n}, (_, i) => i + 1);
   }
   eps = cleanEps;
   history = cleanHistory;
+  notes = cleanNotes(notes);
+}
+
+// personal notes: any title, plain text, up to NOTE_MAX characters
+function cleanNotes(obj) {
+  const out = {}, known = new Set(DATA.map(d => d.title));
+  if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+    for (const [t, text] of Object.entries(obj)) {
+      if (known.has(t) && typeof text === "string" && text.trim()) out[t] = text.trim().slice(0, NOTE_MAX);
+    }
+  }
+  return out;
 }
 
 // how much of a title is watched, from 0 to 1
@@ -169,6 +185,12 @@ function episodes(d) {
   return html;
 }
 
+function noteButton(d) {
+  const text = notes[d.title];
+  if (!text) return `<button type="button" class="note-btn" data-note>✎ Add note</button>`;
+  return `<button type="button" class="note-btn has" data-note aria-label="Edit your note on ${esc(d.title)}: ${esc(text)}"><i aria-hidden="true">✎</i><span>${esc(text)}</span></button>`;
+}
+
 function card(d, n) {
   const done = watched.has(d.title);
   const p = progress(d), part = p > 0 && p < 1;
@@ -190,6 +212,7 @@ function card(d, n) {
         <div class="t">${esc(d.title)}</div>
         <div class="meta">${d.rel.slice(0, 4)} · ${TYPES[d.type]} · ${formatTime(d.min)} ${tags}</div>
         ${episodes(d)}
+        ${noteButton(d)}
       </div>
       <div class="tick">${part ? `<b>${eps[d.title].length}/${epCount(d)}</b>` : ""}<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5"><path d="M5 12l5 5L20 7"/></svg></div>
     </div>`;
@@ -250,9 +273,22 @@ window.MCU = {
   get watched() { return watched; },
   get eps() { return eps; },
   get history() { return history; },
+  get notes() { return notes; },
+  NOTE_MAX,
+  onNote: fn => { hooks.note = fn; },
+  // save or delete a note, then put focus back on that card's note button
+  setNote(title, text) {
+    text = (text || "").trim().slice(0, NOTE_MAX);
+    if (text) notes[title] = text;
+    else delete notes[title];
+    save();
+    render(false);
+    const d = DATA.find(x => x.title === title);
+    $("list").querySelector(`.card[data-id="${d.id}"] [data-note]`)?.focus();
+  },
   get mode() { return state.mode; },
   onRender: fn => hooks.push(fn),
-  replaceProgress(newWatched, newEps = {}, newHistory = null) {
+  replaceProgress(newWatched, newEps = {}, newHistory = null, newNotes = null) {
     watched = new Set(newWatched);
     eps = {};
     for (const [t, list] of Object.entries(newEps || {})) if (!watched.has(t) && EPS[t]) eps[t] = list;   // a finished season needs no episode list
@@ -260,6 +296,7 @@ window.MCU = {
     history = newHistory || {};
     for (const t of watched) if (!history[t] && old[t]) history[t] = old[t];   // keep dates we already had
     for (const t of Object.keys(history)) if (!watched.has(t)) delete history[t];
+    if (newNotes) notes = cleanNotes(newNotes);   // no notes given (sync codes): keep the ones we had
     save();
     render();
   },
@@ -322,6 +359,7 @@ $("list").addEventListener("click", e => {
     return redraw(el.dataset.id, `[data-all="${all.dataset.all}"]`);
   }
   if (e.target.closest(".ep-all")) return;
+  if (e.target.closest("[data-note]")) return hooks.note?.(DATA[+el.dataset.id]);
   if (e.target.closest(".eps")) return;   // gap between episode buttons
   toggle(el);
 });
@@ -377,6 +415,7 @@ $("reset").addEventListener("click", () => {
   watched.clear();
   eps = {};
   history = {};
+  notes = {};
   save();
   render();
 });

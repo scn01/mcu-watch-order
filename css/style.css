@@ -369,3 +369,28 @@ header{padding-top:84px}
 /* lock the page behind open panels and the phone sidebar (the page scrolls on <html>, so lock that too) */
 html:has(body.panel-open),html:has(body.drawer-open),html.locked{overflow:hidden}
 .panel,.sheet,.drawer,.secs,.sec-menu{overscroll-behavior:contain}
+
+/* notes: keep the note bright on watched (faded) cards */
+.card.done{opacity:1}
+.card.done .num,.card.done .t,.card.done .meta,.card.done .eps-toggle,.card.done .eps,.card.done .ep-all{opacity:.45}
+.note-btn{display:flex;align-items:flex-start;gap:6px;max-width:100%;margin-top:10px;padding:6px 10px;border-radius:8px;cursor:pointer;text-align:left;
+  font:600 12px Inter,sans-serif;color:var(--dim);background:transparent;border:1px dashed var(--line)}
+.note-btn:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+.note-btn.has{color:#e9dcc0;font-weight:500;font-style:italic;background:rgba(255,194,61,.06);border:1px solid rgba(255,194,61,.3)}
+.note-btn.has i{font-style:normal;color:var(--gold)}
+.note-btn.has span{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.note-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.note-sheet{width:min(480px,100%)}
+.note-for{margin:-4px 0 12px;color:var(--gold);font-weight:600}
+#noteText{width:100%;min-height:120px;resize:vertical;font:15px/1.5 Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#noteText:focus{outline:none;border-color:var(--gold)}
+.note-count{text-align:right;font-size:12px;margin:4px 0 10px}
+.note-btns{display:flex;gap:8px;flex-wrap:wrap}
+.note-btns button{flex:1;min-width:130px}
+#deleteNote[hidden]{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* backup file */
+.backup-title{font:400 22px/1 "Bebas Neue",sans-serif;letter-spacing:.5px;margin:4px 0 8px;color:var(--ink)}
+.backup-btns{display:flex;gap:8px;flex-wrap:wrap}
+.backup-btns button{flex:1;min-width:140px}
+#noteText{word-break:normal;overflow-wrap:break-word;font-family:Inter,sans-serif}

@@ -333,6 +333,82 @@ $("loadCode").addEventListener("click", () => {
   }
 });
 
+// ---------- personal notes ----------
+let noteTitle = null;
+function noteCount() {
+  const n = $("noteText").value.length;
+  $("noteCount").textContent = `${n} / ${app.NOTE_MAX}`;
+}
+app.onNote(d => {
+  noteTitle = d.title;
+  $("noteFor").textContent = d.title;
+  $("noteText").value = app.notes[d.title] || "";
+  $("deleteNote").hidden = !app.notes[d.title];
+  noteCount();
+  openPanel("notePanel");
+  $("noteText").focus();
+});
+$("noteText").addEventListener("input", noteCount);
+function finishNote(text) {
+  const title = noteTitle;
+  noteTitle = null;
+  closePanels();
+  app.setNote(title, text);   // re-renders, then focuses the card's note button
+}
+$("saveNote").addEventListener("click", () => finishNote($("noteText").value));
+$("deleteNote").addEventListener("click", () => finishNote(""));
+$("noteText").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); finishNote($("noteText").value); }
+});
+
+// ---------- backup file ----------
+function backupData() {
+  return {
+    app: "mcu-watch-order", version: 1, saved: new Date().toISOString(),
+    watched: [...app.watched], episodes: app.eps, history: app.history, notes: app.notes
+  };
+}
+$("saveBackup").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(backupData(), null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `mcu-watch-order-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $("backupMsg").textContent = `Saved a backup of ${app.watched.size} watched titles.`;
+});
+$("loadBackup").addEventListener("click", () => $("backupFile").click());
+$("backupFile").addEventListener("change", async () => {
+  const file = $("backupFile").files[0];
+  $("backupFile").value = "";
+  if (!file) return;
+  const msg = $("backupMsg");
+  try {
+    if (file.size > 2e6) throw new Error("too big");
+    const data = JSON.parse(await file.text());
+    if (data?.app !== "mcu-watch-order" || !Array.isArray(data.watched)) throw new Error("not ours");
+    const known = new Set(app.DATA.map(d => d.title));
+    const watched = data.watched.filter(t => typeof t === "string" && known.has(t));
+    const eps = {};
+    for (const [t, list] of Object.entries(data.episodes || {})) {
+      const n = known.has(t) ? app.epCount(app.DATA.find(d => d.title === t)) : 0;
+      const ok = Array.isArray(list) ? [...new Set(list.filter(k => Number.isInteger(k) && k >= 1 && k <= n))].sort((a, b) => a - b) : [];
+      if (ok.length) eps[t] = ok;
+    }
+    const history = {};
+    for (const [t, time] of Object.entries(data.history || {})) if (Number.isFinite(time) && time > 0) history[t] = time;
+    const when = data.saved ? new Date(data.saved).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}) : "an earlier date";
+    if (!confirm(`Load this backup from ${when}? It has ${watched.length} watched titles and replaces the progress on this device.`)) return;
+    app.replaceProgress(watched, eps, history, data.notes ? data.notes : null);   // older backups have no notes: keep ours
+    msg.textContent = `Loaded ${watched.length} watched titles from your backup.`;
+    toast(`<b>Backup loaded</b><span>${watched.length} watched titles</span>`);
+  } catch (e) {
+    msg.textContent = "That file isn't an MCU Watch Order backup. Pick the .json file you downloaded from here.";
+  }
+});
+
 // ---------- stats & history ----------
 const CATS = [["MCU", "m"], ["X-Men", "b"], ["Sony Spider-Man", "s"], ["Fantastic Four", "f"], ["Legacy TV", "l"], ["Early Marvel", "r"]];
 const esc = s => s.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));

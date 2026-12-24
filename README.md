@@ -15,7 +15,8 @@ Other features:
 - **Sidebar** with your progress in every section (always open on desktop, ☰ on phones), plus a section dropdown under the title
 - **Episode tracking** for series, so you can tick single episodes, or tick all / clear a whole season
 - **Stats & history** showing hours and episodes watched, progress by franchise, and the date you finished each title (you can add or edit dates too)
-- **Badges**, a **share image**, and **sync codes** to move your progress to another device
+- **Personal notes** on any title, just for you (kept in backup files)
+- **Badges**, a **share image**, **sync codes** and a **backup file** to move or keep your progress
 - **Install** it on your phone as an app, and it works offline
  
 ## Running locally

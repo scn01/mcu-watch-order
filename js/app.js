@@ -121,7 +121,7 @@ function inSection(d, mode = state.mode) {
       return d.phase !== 9 || isFF(d) || CAMEO_FILMS.includes(d.title);
     case "doom":   return d.doom;
     case "ess":    return d.ess;
-    case "mcu":    return d.phase >= 1 && d.phase <= 6 && !isXMen97(d);   // X-Men '97 continues the 90s cartoon, not the MCU
+    case "mcu":    return d.phase >= 1 && d.phase <= 6 && !isXMen97(d) && (!ANIMATED.includes(d.title) || MCU_ANIMATED.includes(d.title));
     case "xmen":   return d.phase === 0 || isXMen97(d) || d.title === "Deadpool & Wolverine";
     case "legacy": return d.phase === 7;
     case "sony":   return d.phase === 8;
@@ -133,13 +133,18 @@ function inSection(d, mode = state.mode) {
   return false;
 }
 
+// animated titles are left out of the MCU section, apart from any listed here
+const MCU_ANIMATED = [];
+
 // animated side stories: their own section, and none are needed for the main story
 const ANIMATED = ["What If...? · Season 1", "What If...? · Season 2", "What If...? · Season 3",
   "Your Friendly Neighborhood Spider-Man", "Eyes of Wakanda", "Marvel Zombies",
-  "X-Men '97 · Season 1", "X-Men '97 · Season 2", "I Am Groot · Season 1", "I Am Groot · Season 2"];
+  "X-Men '97 · Season 1", "X-Men '97 · Season 2", "I Am Groot · Season 1", "I Am Groot · Season 2",
+  // coming soon (they join on release day)
+  "Your Friendly Neighborhood Spider-Man · Season 2", "X-Men '97 · Season 3", "Marvel Zombies: The Winter Soldier"];
 
 // kept in their own sections, but left out of full saga (nothing else connects to them)
-const SAGA_SKIP = ["Madame Web", "Spider-Noir", "Spider-Man: Into the Spider-Verse", "Spider-Man: Across the Spider-Verse", "Kraven the Hunter", "The New Mutants", "Morbius", ...ANIMATED];
+const SAGA_SKIP = ["Madame Web", "Spider-Noir", "Spider-Man: Into the Spider-Verse", "Spider-Man: Across the Spider-Verse", "Spider-Man: Beyond the Spider-Verse", "Kraven the Hunter", "The New Mutants", "Morbius", ...ANIMATED];
 
 // the only shorts/specials in full saga: later titles pick up from them
 const SAGA_SPECIALS = ["All Hail the King", "The Guardians of the Galaxy Holiday Special", "The Punisher: One Last Kill"];

@@ -266,7 +266,8 @@ header{padding-top:84px}
 }
 .paths[hidden]{display:none}
 .side-brand span{color:var(--ink);font:400 28px/1 "Bebas Neue",sans-serif;letter-spacing:.5px}
-.side-brand span{white-space:nowrap;font-size:26px}
+.side-brand span{white-space:nowrap;font-size:26px;overflow:hidden;text-overflow:ellipsis}
+.side-brand{min-width:0}
 
 /* desktop: sidebar can be closed with ✕ and reopened with ☰ */
 @media(min-width:1100px){
@@ -394,3 +395,28 @@ html:has(body.panel-open),html:has(body.drawer-open),html.locked{overflow:hidden
 .backup-btns{display:flex;gap:8px;flex-wrap:wrap}
 .backup-btns button{flex:1;min-width:140px}
 #noteText{word-break:normal;overflow-wrap:break-word;font-family:Inter,sans-serif}
+
+/* coming soon */
+.side-soon{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0 14px 14px;padding:12px;border-radius:12px;cursor:pointer;
+  font:600 14px Inter,sans-serif;color:var(--ink);text-align:left;width:calc(100% - 28px);
+  background:rgba(123,44,255,.1);border:1px solid rgba(123,44,255,.45)}
+.side-soon[hidden]{display:none}
+.side-soon:hover{border-color:#a479ff}
+.side-soon small{font-weight:500;font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.side-soon small:empty{display:none}
+.soon-sheet{width:min(560px,100%)}
+.soon-intro{color:var(--dim);font-size:14px;margin:0 0 16px}
+.soon-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.soon-list li{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:center;padding:12px;border-radius:14px;
+  background:var(--panel);border:1px solid var(--line)}
+.soon-count{display:grid;place-items:center;text-align:center;min-height:64px;border-radius:12px;padding:6px 4px;
+  background:rgba(123,44,255,.14);border:1px solid rgba(123,44,255,.4)}
+.soon-count b{font:400 30px/1 "Bebas Neue",sans-serif;color:var(--ink)}
+.soon-count span{font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+.soon-count.word b{font-size:22px}
+.soon-count.soonest{background:linear-gradient(135deg,rgba(226,54,54,.3),rgba(123,44,255,.3));border-color:var(--red)}
+.soon-info h3{margin:0 0 3px;font-size:15px;line-height:1.3;color:var(--ink)}
+.soon-meta{margin:0;color:var(--dim);font-size:13px}
+.soon-joins{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:5px}
+.soon-joins span{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim)}
+@media(max-width:400px){.soon-list li{grid-template-columns:62px 1fr;gap:10px}.soon-count b{font-size:26px}}

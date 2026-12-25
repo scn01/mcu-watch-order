@@ -338,3 +338,44 @@ window.EPS = {
   "Runaways · Season 1": 10, "Runaways · Season 2": 13, "Runaways · Season 3": 10,
   "Cloak & Dagger · Season 1": 10, "Cloak & Dagger · Season 2": 10, "Helstrom": 10, "Blade: The Series": 13
 };
+
+// coming soon: each one joins the list by itself on its release day (only when the full date is known)
+// date: "YYYY-MM-DD" (exact), "YYYY-MM" (month only), "YYYY" (year only) or "" (not announced yet)
+// after: the title it follows in watch order. min: total running time (a guess until it's out)
+// later: true means it's shown here, but its place in the list gets decided nearer the time
+window.UPCOMING = [
+  {title: "Your Friendly Neighborhood Spider-Man · Season 2", date: "2027-01-13", type: "tv", phase: 6, min: 230, eps: 10,
+    after: "Your Friendly Neighborhood Spider-Man", where: "Disney+"},
+  {title: "Daredevil: Born Again · Season 3", date: "2027-03", type: "tv", phase: 6, min: 390,
+    after: "Daredevil: Born Again · Season 2", where: "Disney+", note: "Final season"},
+  {title: "Spider-Man: Beyond the Spider-Verse", date: "2027-06-18", type: "film", phase: 8, min: 140,
+    after: "Spider-Man: Across the Spider-Verse", where: "Cinemas"},
+  {title: "X-Men '97 · Season 3", date: "2027", type: "tv", phase: 6, min: 260,
+    after: "X-Men '97 · Season 2", where: "Disney+"},
+  {title: "Marvel Zombies: The Winter Soldier", date: "2027-10", type: "special", phase: 6, min: 60,
+    after: "Marvel Zombies", where: "Disney+", note: "Halloween special"},
+  {title: "Avengers: Secret Wars", date: "2027-12-17", type: "film", phase: 6, min: 150, ess: 1,
+    after: "Avengers: Doomsday", where: "Cinemas"},
+  {title: "X-Men (2028)", date: "2028-05-05", type: "film", phase: 6, min: 140, where: "Cinemas", later: true},
+  {title: "Black Panther 3", date: "2028-12-15", type: "film", phase: 6, min: 150, where: "Cinemas", later: true},
+  {title: "Zodiac", date: "2028", type: "tv", phase: 6, min: 360, where: "Disney+", later: true},
+  {title: "Wonder Man · Season 2", date: "", type: "tv", phase: 6, min: 240,
+    after: "Wonder Man", where: "Disney+", note: "Renewed"}
+];
+
+// move anything that's out now into the main list
+{
+  const t = new Date();
+  const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  const known = new Set(window.DATA.map(d => d.title));
+  window.UPCOMING = window.UPCOMING.filter(u => {
+    if (known.has(u.title)) return false;   // already added by hand
+    if (u.later || u.date.length < 10 || u.date > today) return true;
+    const i = window.ORDER.indexOf(u.after);
+    window.ORDER.splice(i < 0 ? window.ORDER.length - 1 : i + 1, 0, u.title);
+    window.DATA.push({id: window.DATA.length, title: u.title, rel: u.date.slice(0, 7), type: u.type, phase: u.phase,
+      min: u.min, ess: !!u.ess, doom: !!u.doom});
+    if (u.eps) window.EPS[u.title] = u.eps;
+    return false;
+  });
+}

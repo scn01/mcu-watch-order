@@ -637,5 +637,80 @@ addEventListener("scroll", checkTop, {passive: true});
 checkTop();
 toTop.addEventListener("click", () => scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}));
 
+// ---------- coming soon ----------
+const UPCOMING = window.UPCOMING || [];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const TYPE_NAMES = {film: "Film", tv: "Series", special: "Special"};
+function soonWhen(u) {
+  if (!u.date) return {days: null, label: "Date to be announced", sort: "9999"};
+  const [y, m, d] = u.date.split("-").map(Number);
+  if (d) {
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const days = Math.round((new Date(y, m - 1, d) - now) / 864e5);
+    return {days, label: `${d} ${MONTHS[m - 1]} ${y}`, sort: u.date};
+  }
+  // a month or year that's gone by without an exact date: it should be out any day
+  const passed = m ? new Date() > new Date(y, m, 0, 23, 59) : new Date().getFullYear() > y;
+  return {days: null, passed, label: m ? `Expected ${MONTHS[m - 1]} ${y}` : `Expected ${y}`, sort: u.date + (m ? "-99" : "-99-99")};
+}
+function soonCount(u, w) {
+  if (!u.date) return `<b>TBA</b><span>no date</span>`;
+  if (w.days === null) {
+    const [y, m] = u.date.split("-").map(Number);
+    return w.passed ? `<b>Soon</b><span>any day</span>` : m ? `<b>${MONTHS[m - 1].slice(0, 3)}</b><span>${y}</span>` : `<b>${y}</b><span>expected</span>`;
+  }
+  if (w.days <= 0) return `<b>Out</b><span>today</span>`;
+  if (w.days === 1) return `<b>1</b><span>day</span>`;
+  return `<b>${w.days}</b><span>days</span>`;
+}
+// which sections it'll be in, worked out the same way as the real list
+function soonJoins(u) {
+  if (u.later) return [];
+  const d = {title: u.title, type: u.type, phase: u.phase, ess: !!u.ess, doom: !!u.doom};
+  return [...document.querySelectorAll("#paths [data-mode]")]
+    .filter(b => app.inSection(d, b.dataset.mode))
+    .map(b => b.textContent.trim());
+}
+const soonSorted = () => UPCOMING.map(u => ({u, w: soonWhen(u)})).sort((a, b) => a.w.sort < b.w.sort ? -1 : 1);
+function drawSoonButton() {
+  const first = soonSorted()[0];
+  $("soonBtn").hidden = !first;
+  if (!first) return;
+  const {u, w} = first;
+  const when = !u.date ? "date TBA" : w.passed ? "any day now" : w.days === null ? w.label.replace("Expected ", "") : w.days <= 0 ? "out today" : w.days === 1 ? "tomorrow" : `in ${w.days} days`;
+  $("soonNext").textContent = `Next: ${u.title.replace(" · Season ", " S")} · ${when}`;
+}
+function drawSoon() {
+  const list = soonSorted();
+  $("soonList").innerHTML = list.map(({u, w}, i) => {
+    const joins = soonJoins(u);
+    const word = w.days === null || w.days <= 1;
+    return `<li>
+      <div class="soon-count${word ? " word" : ""}${i === 0 ? " soonest" : ""}" aria-hidden="true">${soonCount(u, w)}</div>
+      <div class="soon-info">
+        <h3>${esc(u.title)}</h3>
+        <p class="soon-meta">${TYPE_NAMES[u.type] || ""} · ${esc(u.where || "")} · ${w.label}${u.note ? " · " + esc(u.note) : ""}</p>
+        <p class="soon-joins">${joins.length ? joins.map(j => `<span>${esc(j)}</span>`).join("") : `<span>Its place in the list gets added nearer release</span>`}</p>
+      </div>
+    </li>`;
+  }).join("") || `<li><div></div><p class="soon-meta">Nothing announced right now.</p></li>`;
+}
+$("soonBtn").addEventListener("click", () => {
+  setDrawer(false);
+  drawSoon();
+  openPanel("soonPanel");
+});
+drawSoonButton();
+// the countdown works from today's date, so redraw it just after midnight and when you come back to the tab
+function soonRefresh() {
+  drawSoonButton();
+  if (!$("soonPanel").hidden) drawSoon();
+}
+(function tickAtMidnight() {
+  const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+  setTimeout(() => { soonRefresh(); tickAtMidnight(); }, next - now);
+})();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") soonRefresh(); });
+
 drawBadges();
 }

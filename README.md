@@ -6,7 +6,7 @@ A watch-order tracker for the MCU (plus X-Men, Spider-Man and Fantastic Four) bu
  
 ## What's in it
  
-146 films, series and shorts, split into sections: Full saga, Doomsday prep, Essentials, MCU only, X-Men, Legacy Marvel TV (Netflix shows, Agents of S.H.I.E.L.D. etc.), Sony Spider-Man, Fantastic Four, early Marvel films, shorts & specials, and What If & more (the animated side stories).
+146 films, series and shorts, split into sections: Full saga, Doomsday prep, Essentials, MCU only (live action, no animated shows), X-Men, Legacy Marvel TV (Netflix shows, Agents of S.H.I.E.L.D. etc.), Sony Spider-Man, Fantastic Four, early Marvel films, shorts & specials, and What If & more (the animated side stories).
  
 The MCU is in story order. The X-Men, Sony and early films are kept together in blocks, placed just before the MCU film that needs them (e.g. the older Spider-Man films come right before No Way Home). There's also a release order view, filters, search and a hide-watched toggle.
  
@@ -17,6 +17,7 @@ Other features:
 - **Sidebar** with your progress in every section (always open on desktop, ☰ on phones), plus a section dropdown under the title
 - **Episode tracking** for series, so you can tick single episodes, or tick all / clear a whole season
 - **Stats & history** showing hours and episodes watched, progress by franchise, and the date you finished each title (you can add or edit dates too)
+- **Coming soon** with upcoming titles and a countdown that updates itself every day. Ones with a set date join the list by themselves on release day, in the right sections and in watch order. Ones without a date show the expected month or year, or TBA
 - **Personal notes** on any title, just for you (kept in backup files)
 - **Badges**, a **share image**, **sync codes** and a **backup file** to move or keep your progress
 - **Install** it on your phone as an app, and it works offline
@@ -40,7 +41,31 @@ Everything is in `js/data.js`. Each title is one row:
 // title, release, type, group, minutes, essential, doomsday
 ```
  
-Groups are 1-6 for MCU phases, 0 for X-Men, 7 for legacy TV, 8 for Sony and 9 for early films. To change the watch order, move the title in the `ORDER` list. Episode counts for series are in the `EPS` list at the bottom of the file, so if you add a new series, add its episode count there too. To keep a title out of Full saga, add it to the `SAGA_SKIP` list in `js/app.js`.
+Groups are 1-6 for MCU phases, 0 for X-Men, 7 for legacy TV, 8 for Sony and 9 for early films. To change the watch order, move the title in the `ORDER` list. Episode counts for series are in the `EPS` list near the bottom of the file, so if you add a new series, add its episode count there too.
+ 
+In `js/app.js`:
+ 
+- `SAGA_SKIP`: titles kept out of Full saga
+- `ANIMATED`: the animated titles (they go in What If & more and stay out of Full saga and MCU)
+- `MCU_ANIMATED`: any animated title you want back in the MCU section (empty for now)
+ 
+### Coming soon
+ 
+Upcoming titles are in `window.UPCOMING` at the bottom of `js/data.js`:
+ 
+```js
+{title: "Avengers: Secret Wars", date: "2027-12-17", type: "film", phase: 6, min: 150, ess: 1,
+  after: "Avengers: Doomsday", where: "Cinemas"},
+```
+ 
+- `date`: `YYYY-MM-DD` for an exact day, `YYYY-MM` or `YYYY` if only the month or year is known, or `""` if it's not announced. Only exact dates join the list by themselves.
+- `after`: the title it follows in watch order. Its sections are worked out from its details, the same way as every other title.
+- `later: true`: shown in Coming soon, but not placed in the list yet. Add an `after` and remove `later` once you know where it goes.
+- `min` is a guess until it's out, so update it to the real running time (and add `eps` for a series).
+ 
+Once a title is out you can leave it in `UPCOMING`, since it moves into the list by itself, or move it into the main list as a normal row.
+ 
+### Updating the site
  
 When you change any file, bump the `?v=` number in `index.html` and `sw.js`, and the `CACHE` name at the top of `sw.js`, so browsers load the new version.
  
@@ -53,5 +78,6 @@ Unofficial fan project, not affiliated with Marvel, Disney or Sony. All titles b
 ## License
  
 MIT, see [LICENSE](LICENSE).
+ 
  
  

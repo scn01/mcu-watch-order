@@ -69,6 +69,10 @@ Once a title is out you can leave it in `UPCOMING`, since it moves into the list
  
 When you change any file, bump the `?v=` number in `index.html` and `sw.js`, and the `CACHE` name at the top of `sw.js`, so browsers load the new version.
  
+## Visitor numbers
+ 
+The site counts visits with [GoatCounter](https://www.goatcounter.com/), which doesn't use cookies or store personal data. The stats are at https://scn01.goatcounter.com. To use a different GoatCounter account, change the address in the last `<script>` tag of `index.html`.
+ 
 ## Credits
  
 Title list, story years and runtimes are based on [MCU Watchlist](https://marvelwatchlist.com/).

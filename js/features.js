@@ -25,14 +25,66 @@ const infinitySaga = app.DATA.filter(d => d.phase >= 1 && d.phase <= 3 && d.type
 const daredevil = ["Daredevil · Season 1", "Daredevil · Season 2", "Daredevil · Season 3",
                    "Daredevil: Born Again · Season 1", "Daredevil: Born Again · Season 2"];
 
+const ironMan = ["Iron Man", "Iron Man 2", "Iron Man 3"];
+const thorFilms = ["Thor", "Thor: The Dark World", "Thor: Ragnarok", "Thor: Love and Thunder"];
+const capFilms = ["Captain America: The First Avenger", "Captain America: The Winter Soldier",
+                  "Captain America: Civil War", "Captain America: Brave New World"];
+const guardians = ["Guardians of the Galaxy", "Guardians of the Galaxy Vol. 2",
+                   "The Guardians of the Galaxy Holiday Special", "Guardians of the Galaxy Vol. 3"];
+const shield = app.DATA.filter(d => d.title.startsWith("Agents of S.H.I.E.L.D. · Season")).map(d => d.title);
+
 // each badge: what you need to tick, and how far along you are
 const count = list => [list.filter(has).length, list.length];
+
+// hours watched: finished titles, plus the ticked share of series you're partway through
+function hoursWatched() {
+  let min = 0;
+  for (const d of app.DATA) {
+    if (app.watched.has(d.title)) min += d.min;
+    else {
+      const n = app.epCount(d), seen = (app.eps[d.title] || []).length;
+      if (n && seen) min += d.min * seen / n;
+    }
+  }
+  return Math.floor(min / 60);
+}
+// the day each title was ticked, as a calendar day on this device
+function tickDays() {
+  const days = {};
+  for (const [title, time] of Object.entries(app.history)) {
+    const t = new Date(time);
+    if (isNaN(t)) continue;
+    const day = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5;
+    (days[day] = days[day] || []).push(title);
+  }
+  return days;
+}
+// most films ticked on a single day
+function bestFilmDay() {
+  return Math.max(0, ...Object.values(tickDays()).map(list =>
+    list.filter(t => app.byTitle.get(t)?.type === "film").length));
+}
+// longest run of days in a row with at least one title ticked
+function longestStreak() {
+  const days = Object.keys(tickDays()).map(Number).sort((a, b) => a - b);
+  let best = 0, run = 0;
+  days.forEach((d, i) => { run = i && d === days[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
+  return best;
+}
 
 const BADGES = [
   {id: "first",    icon: "1",  name: "Day One",
    how: () => "Tick any title in the list.",                                   progress: () => [Math.min(app.watched.size, 1), 1]},
   {id: "assemble", icon: "A",  name: "Assembled",
    how: () => "Tick The Avengers (2012).",                                     progress: () => count(["The Avengers"])},
+  {id: "ironman",  icon: "IM", name: "I Am Iron Man",
+   how: () => "Tick all three Iron Man films.",                                progress: () => count(ironMan)},
+  {id: "worthy",   icon: "T",  name: "Worthy",
+   how: () => "Tick all four Thor films.",                                     progress: () => count(thorFilms)},
+  {id: "cap",      icon: "CA", name: "First Avenger",
+   how: () => "Tick all four Captain America films, from The First Avenger to Brave New World.", progress: () => count(capFilms)},
+  {id: "groot",    icon: "G",  name: "I Am Groot",
+   how: () => "Tick all three Guardians of the Galaxy films and the Holiday Special.", progress: () => count(guardians)},
   {id: "infinity", icon: "∞",  name: "Infinity Saga",
    how: () => `Tick all ${infinitySaga.length} films from Phase One to Three, Iron Man to Far From Home.`, progress: () => count(infinitySaga)},
   {id: "spider",   icon: "SM", name: "Web-slinger",
@@ -43,8 +95,22 @@ const BADGES = [
    how: () => `Tick all ${titles("ff").length} Fantastic Four films.`,         progress: () => count(titles("ff"))},
   {id: "dd",       icon: "DD", name: "Man Without Fear",
    how: () => "Tick Daredevil Seasons 1–3 and Born Again Seasons 1–2.",        progress: () => count(daredevil)},
+  {id: "shield",   icon: "S",  name: "Agent of S.H.I.E.L.D.",
+   how: () => `Tick all ${shield.length} seasons of Agents of S.H.I.E.L.D.`,  progress: () => count(shield)},
+  {id: "watcher",  icon: "W",  name: "The Watcher",
+   how: () => `Tick everything in What If & more (${titles("anim").length} titles).`, progress: () => count(titles("anim"))},
+  {id: "shorts",   icon: "BS", name: "Bite-Sized",
+   how: () => `Tick every short and special (${titles("shorts").length} titles).`, progress: () => count(titles("shorts"))},
+  {id: "movies",   icon: "3",  name: "Movie Marathon",
+   how: () => "Tick 3 or more films on the same day.",                         progress: () => [Math.min(bestFilmDay(), 3), 3]},
+  {id: "roll",     icon: "7",  name: "On a Roll",
+   how: () => "Tick something 7 days in a row.",                               progress: () => [Math.min(longestStreak(), 7), 7]},
   {id: "fifty",    icon: "50", name: "Marathoner",
    how: () => "Tick 50 titles, from any section.",                             progress: () => [Math.min(app.watched.size, 50), 50]},
+  {id: "hours",    icon: "100", name: "100 Hours",
+   how: () => "Watch 100 hours in total. Episodes you've ticked count too.",   progress: () => [Math.min(hoursWatched(), 100), 100]},
+  {id: "critic",   icon: "✎",  name: "Critic",
+   how: () => "Write notes on 10 titles.",                                     progress: () => [Math.min(Object.keys(app.notes).length, 10), 10]},
   {id: "doom",     icon: "D",  name: "Ready for Doom",
    how: () => `Tick everything in Doomsday prep (${titles("doom").length} titles).`, progress: () => count(titles("doom"))},
   {id: "all",      icon: "★",  name: "Completionist",
@@ -204,7 +270,8 @@ app.onRender(drawProgress);
 drawProgress();
 syncWide();
 
-app.onRender(() => {
+// re-check badges after anything that can change them (ticks, notes, watch dates)
+function checkBadges() {
   const now = new Set(BADGES.filter(b => b.test()).map(b => b.id));
   const fresh = BADGES.filter(b => now.has(b.id) && !earned.has(b.id));
   earned = now;
@@ -214,7 +281,8 @@ app.onRender(() => {
     toast(`<b>Badge unlocked: ${b.name}</b><span>Tap to see all your badges</span>`, true);
     burst();
   }
-});
+}
+app.onRender(checkBadges);
 
 // little confetti burst when a badge unlocks
 function burst() {
@@ -485,6 +553,7 @@ $("history").addEventListener("change", e => {
   const d = app.DATA[+input.dataset.date];
   app.setDate(d.title, fromInput(input.value));
   drawStats();
+  checkBadges();
   $("history").querySelector(`input[data-date="${d.id}"]`)?.focus();
 });
 // one date for all the undated ones
@@ -499,6 +568,7 @@ $("history").addEventListener("click", e => {
   const n = app.DATA.filter(d => has(d.title) && !app.history[d.title]);
   for (const d of n) app.setDate(d.title, fromInput(v));
   drawStats();
+  checkBadges();
   toast(`<b>Dates added</b><span>${n.length} title${n.length === 1 ? "" : "s"} set to ${new Date(fromInput(v)).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"})}</span>`);
   $("editDates").focus();
 });

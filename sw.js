@@ -1,9 +1,9 @@
 // offline support: always try the network first so updates show up,
 // and fall back to the saved copy when there's no connection
-const CACHE = "mcu-watch-order-v66";
+const CACHE = "mcu-watch-order-v67";
 const FILES = [
   "./", "index.html", "favicon.svg", "manifest.webmanifest",
-  "css/style.css?v=66", "js/data.js?v=66", "js/app.js?v=66", "js/stars.js?v=66", "js/features.js?v=66",
+  "css/style.css?v=67", "js/data.js?v=67", "js/app.js?v=67", "js/stars.js?v=67", "js/features.js?v=67",
   "icons/icon-192.png", "icons/icon-512.png"
 ];
 

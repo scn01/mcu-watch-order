@@ -65,6 +65,10 @@ Upcoming titles are in `window.UPCOMING` at the bottom of `js/data.js`:
  
 Once a title is out you can leave it in `UPCOMING`, since it moves into the list by itself, or move it into the main list as a normal row.
  
+### Link preview
+ 
+`og-image.jpg` is the picture that shows when the link is shared (WhatsApp, Discord, Reddit and so on). The text for it is in the `og:` and `twitter:` tags at the top of `index.html`.
+ 
 ### Updating the site
  
 When you change any file, bump the `?v=` number in `index.html` and `sw.js`, and the `CACHE` name at the top of `sw.js`, so browsers load the new version.
@@ -78,6 +82,7 @@ Unofficial fan project, not affiliated with Marvel, Disney or Sony. All titles b
 ## License
  
 MIT, see [LICENSE](LICENSE).
+ 
  
  
  

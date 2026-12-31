@@ -19,7 +19,7 @@ Other features:
 - **Stats & history** showing hours and episodes watched, progress by franchise, and the date you finished each title (you can add or edit dates too)
 - **Coming soon** with upcoming titles and a countdown that updates itself every day. Ones with a set date join the list by themselves on release day, in the right sections and in watch order. Ones without a date show the expected month or year, or TBA
 - **Personal notes** on any title, just for you (kept in backup files)
-- **Badges**, a **share image**, **sync codes** and a **backup file** to move or keep your progress
+- **21 badges** (hero sets, binge days, streaks, hours watched and more), a **share image**, **sync codes** and a **backup file** to move or keep your progress
 - **Install** it on your phone as an app, and it works offline
  
 ## Running locally

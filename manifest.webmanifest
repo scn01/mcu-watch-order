@@ -1,7 +1,7 @@
 {
   "name": "MCU Watch Order",
   "short_name": "MCU Order",
-  "description": "Track your way through the MCU, X-Men, Spider-Man and more, leading up to Avengers: Doomsday.",
+  "description": "Track every Marvel film and series in story or release order, with Doomsday prep, Essentials, X-Men and Spider-Man sections.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

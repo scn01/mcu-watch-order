@@ -59,6 +59,7 @@ h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:clamp(56
 .seg{display:flex;background:rgba(255,255,255,.05);border-radius:10px;padding:3px}
 .seg button{font:600 14px Inter,sans-serif;color:var(--dim);background:none;border:0;padding:9px 13px;border-radius:8px;cursor:pointer;min-height:40px}
 .seg button.on{background:rgba(255,255,255,.12);color:var(--ink)}
+.seg[hidden]{display:none}
 input[type=search]{flex:1 1 180px;font:16px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;outline:none}
 input[type=search]:focus{border-color:var(--red)}
 .chk{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:14px;cursor:pointer;padding:0 6px}

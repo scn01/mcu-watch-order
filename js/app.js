@@ -82,7 +82,7 @@ function setWatched(title, on) {
 
 try { localStorage.removeItem("mcu-ratings-v1"); } catch (e) {}   // ratings were removed
 
-const state = {mode: "all", order: "story", type: "all", q: "", hide: false};
+const state = {mode: "all", order: "story", rel: "grouped", type: "all", q: "", hide: false};
 
 function esc(s) {
   return s.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -169,7 +169,10 @@ function getList(mode = state.mode) {
     list = moveBefore(list, NETFLIX_DD, "Daredevil: Born Again · Season 1");
     list = moveBefore(list, CAMEO_FILMS, "Fantastic Four (2005)");
   }
-  if (state.order === "release") {
+  if (state.order === "release" && state.rel === "all") {
+    // everything in one list by release date (titles out the same month keep their story order)
+    list = [...list].sort((a, b) => a.rel.localeCompare(b.rel));
+  } else if (state.order === "release") {
     list = [...list].sort((a, b) =>
       RANK[a.phase] - RANK[b.phase] || a.rel.localeCompare(b.rel) || a.id - b.id);
   }
@@ -236,6 +239,19 @@ function render(animate = true) {
   } else if (state.order === "story") {
     html = `<div class="phase" style="--c:var(--red)"><h2>Story order</h2><hr><small>the order to watch</small></div>`;
     html += `<div class="grid">${shown.map(d => card(d, list.indexOf(d) + 1)).join("")}</div>`;
+  } else if (state.rel === "all") {
+    // all together: one list, with a heading for each year
+    let lastYear = null;
+    for (const d of shown) {
+      const year = d.rel.slice(0, 4);
+      if (year !== lastYear) {
+        if (lastYear !== null) html += "</div>";
+        html += `<div class="phase" style="--c:var(--red)"><h2>${year}</h2><hr></div><div class="grid">`;
+        lastYear = year;
+      }
+      html += card(d, list.indexOf(d) + 1);
+    }
+    html += "</div>";
   } else {
     let lastPhase = null;
     for (const d of shown) {
@@ -249,6 +265,7 @@ function render(animate = true) {
     html += "</div>";
   }
   $("list").innerHTML = html;
+  $("relView").hidden = state.order !== "release";   // the layout switch only matters in release order
   $("list").classList.toggle("still", !animate);
 
   // stats (part-watched series count for their share of episodes)
@@ -404,6 +421,7 @@ function buttonGroup(id, key) {
   });
 }
 buttonGroup("order", "order");
+buttonGroup("relView", "rel");
 buttonGroup("type", "type");
 buttonGroup("paths", "mode");
 

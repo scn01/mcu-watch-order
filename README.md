@@ -8,7 +8,7 @@ A watch-order tracker for the MCU (plus X-Men, Spider-Man and Fantastic Four) bu
  
 146 films, series and shorts, split into sections: Full saga, Doomsday prep, Essentials, MCU only (live action, no animated shows), X-Men, Legacy Marvel TV (Netflix shows, Agents of S.H.I.E.L.D. etc.), Sony Spider-Man, Fantastic Four, early Marvel films, shorts & specials, and What If & more (the animated side stories).
  
-The MCU is in story order. The X-Men, Sony and early films are kept together in blocks, placed just before the MCU film that needs them (e.g. the older Spider-Man films come right before No Way Home). There's also a release order view, filters, search and a hide-watched toggle.
+The MCU is in story order. The X-Men, Sony and early films are kept together in blocks, placed just before the MCU film that needs them (e.g. the older Spider-Man films come right before No Way Home). There's also a release order view, either split by section or with everything together in one list by date, plus filters, search and a hide-watched toggle.
  
 Full saga leaves out titles that don't tie into the main story, such as the Spider-Verse films, Spider-Noir, Madame Web, Kraven, Morbius, The New Mutants and the animated side stories. You can still find them in their own sections.
  
@@ -82,7 +82,3 @@ Unofficial fan project, not affiliated with Marvel, Disney or Sony. All titles b
 ## License
  
 MIT, see [LICENSE](LICENSE).
- 
- 
- 
- 
